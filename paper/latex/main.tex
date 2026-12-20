@@ -480,6 +480,8 @@ less than under the 6.7\% base reference.
 \textbf{For Qwen3-4B, the point estimates split the gain between anchoring (12.7 points, pooled sets, five shared seeds) and the teacher
 (4.4), but neither part was significant}; SFT had left the student below its own base model on long
 chains, and distillation cut the seed-to-seed SD from 14.9 to 3.3 points.
+On BFCL, SFT fell below the untrained base model (89.8\% against 95.0\%) while Distilled kept its
+level (95.0\%).
 
 \textbf{The precision of the distillation term changed the results} (Fig.~\ref{fig:precision}). In fp16 the OLMo-2-7B
 distillation loss rose and never converged, and anchoring to a competent SFT checkpoint appeared to
@@ -493,9 +495,8 @@ non-finite values, so it is neither a version difference nor an overflow; its ca
 \cite{Yuan20,Stanton21,MasonWilliams25} and has been disputed~\cite{Sultan23}, and repeated
 self-distillation can over-regularize~\cite{Mobahi20}. The present results extend the question to
 multi-step tool use and add that the sign of the anchoring effect follows how well the reference
-performs the target task. Mixed-precision training already keeps parts of the computation in fp32~\cite{Micikevicius18}; a KD
-term that inherits fp16 logits on GPUs without the bfloat16 format, as ours did, can reverse a
-conclusion. A capacity gap~\cite{Cho19} cannot explain the self-distillation harm: the sizes are equal. 
+performs the target task. A KD term that inherits fp16 logits on GPUs without bfloat16, as ours did, can reverse a
+conclusion~\cite{Micikevicius18}. A capacity gap~\cite{Cho19} cannot explain the self-distillation harm: the sizes are equal. 
 
 \textbf{Negative results.} The split into anchoring and teacher knowledge was not significant after
 correction, and the anchoring estimate shrank from +12.7 to +8.9 with five more seeds.
