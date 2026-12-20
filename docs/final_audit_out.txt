@@ -1,0 +1,89 @@
+seeds per group (primary): {'fp32:distilled': 5, 'fp32:self_distill': 5, 'granite:anchor_sft_granite_fp32': 3, 'granite:base': 1, 'granite:distilled_granite_fp32': 3, 'granite:self_distill_granite_fp32': 3, 'granite:sft_6ep': 3, 'granite:sft_only': 3, 'main:distilled': 5, 'main:self_distill': 10, 'main:sft_early': 5, 'main:sft_only': 10, 'olmo7:anchor_sft_olmo7': 3, 'olmo7:anchor_sft_olmo7_fp32': 3, 'olmo7:base': 1, 'olmo7:distilled_olmo7': 3, 'olmo7:self_distill_olmo7': 3, 'olmo7:self_distill_olmo7_fp32': 3, 'olmo7:sft_6ep': 3, 'olmo7:sft_only': 3, 'sweep:baseline@n20:self_distill': 3, 'sweep:baseline@n20:sft_only': 3, 'sweep:baseline@n40:self_distill': 3, 'sweep:baseline@n40:sft_only': 3, 'sweep:kd_heavy:self_distill': 3, 'sweep:lower_lr:sft_only': 3, 'sweep:lower_lr_1ep:sft_only': 3, 'sweep:sft_heavy:self_distill': 3, 'sweep:sft_vheavy:self_distill': 3, 'weak:base': 1, 'weak:distilled_8b': 3, 'weak:self_distill_small': 3, 'weak:sft_only': 3}
+
+chains 3+5 means, primary (%):
+                                   mean   std  count
+group                                               
+fp32:distilled                     84.3   4.4      5
+fp32:self_distill                  72.8   4.5      5
+granite:anchor_sft_granite_fp32    75.1   9.4      3
+granite:base                        6.7   NaN      1
+granite:distilled_granite_fp32     58.7   1.3      3
+granite:self_distill_granite_fp32  14.2   7.7      3
+granite:sft_6ep                    60.4  21.2      3
+granite:sft_only                   67.6   9.1      3
+main:distilled                     93.3   3.3      5
+main:self_distill                  82.7   3.7     10
+main:sft_early                     70.4   6.4      5
+main:sft_only                      71.9  14.9     10
+olmo7:anchor_sft_olmo7              8.0   0.0      3
+olmo7:anchor_sft_olmo7_fp32        34.2   2.0      3
+olmo7:base                          0.0   NaN      1
+olmo7:distilled_olmo7              11.1   6.6      3
+olmo7:self_distill_olmo7            4.0   0.0      3
+olmo7:self_distill_olmo7_fp32       0.0   0.0      3
+olmo7:sft_6ep                      41.3   2.7      3
+olmo7:sft_only                     29.3   2.3      3
+sweep:baseline@n20:self_distill    77.3   4.8      3
+sweep:baseline@n20:sft_only        71.1   9.5      3
+sweep:baseline@n40:self_distill    83.1   0.8      3
+sweep:baseline@n40:sft_only        68.9   7.7      3
+sweep:kd_heavy:self_distill        84.0   2.3      3
+sweep:lower_lr:sft_only            67.1   2.0      3
+sweep:lower_lr_1ep:sft_only        64.9   4.7      3
+sweep:sft_heavy:self_distill       87.1   0.8      3
+sweep:sft_vheavy:self_distill      84.4   5.4      3
+weak:base                          41.3   NaN      1
+weak:distilled_8b                  76.9   4.1      3
+weak:self_distill_small            78.2   2.8      3
+weak:sft_only                      77.8   4.1      3
+
+Holm family m = 47
+contrast                                   diff           95% CI       p  p_holm seeds  one-sided95up
+Main: Distilled - SFT                     +26.7 [ +10.1, +44.8]  0.0001  0.0038    5   +41.6 *
+Main: Self - SFT (10 seeds)               +10.8 [  -0.9, +25.5]  0.0775  1.0000   10   +22.8 
+Main: Distilled - Self                    +10.1 [  -0.3, +22.7]  0.0600  1.0000    5   +20.3 
+Main pooled: Self - SFT (10 seeds)         +8.9 [  +1.5, +18.5]  0.0135  0.4725   10   +16.7 
+Main pooled: Distilled - Self              +4.4 [  +0.3,  +9.1]  0.0375  1.0000    5    +8.2 
+Main: Distilled - SFT lr5e-5              +26.7 [ +14.7, +40.0]  0.0001  0.0024    3   +37.8 *
+Main: Distilled - SFT lr5e-5 1ep          +28.9 [ +14.7, +44.9]  0.0001  0.0024    3   +42.2 *
+Main: Self - SFT lr5e-5                   +15.1 [  +1.8, +29.8]  0.0243  0.7776    3   +27.1 
+Main: SFT lr5e-5 - SFT                     +4.0 [ -17.3, +32.0]  0.8020  1.0000    3   +27.1 
+Main: SFT 1ep - SFT                        +3.7 [ -13.1, +25.9]  0.7690  1.0000    5   +21.6 
+Dial: 0.2 - 0.5                            +4.9 [  -2.2, +16.0]  0.2837  1.0000    3   +13.8 
+Dial: 0.8 - 0.5                            +1.8 [  -4.4,  +9.3]  0.6175  1.0000    3    +8.0 
+Dial: 0.05 - 0.5                           +2.2 [  -3.1,  +9.3]  0.4450  1.0000    3    +8.0 
+Dial: 0.05 - SFT                          +21.3 [  -2.7, +52.0]  0.1048  1.0000    3   +46.7 
+Data n20: Self - SFT                       +6.2 [  -2.7, +16.0]  0.1753  1.0000    3   +14.2 
+Data n40: Self - SFT                      +14.2 [  +0.4, +30.7]  0.0454  1.0000    3   +27.1 
+Data SFT: n20 - n80                        +8.0 [  -5.3, +29.8]  0.3900  1.0000    3   +25.8 
+Data SFT: n40 - n80                        +5.8 [ -16.0, +34.7]  0.6879  1.0000    3   +30.7 
+Data Self: n20 - n80                       -4.9 [ -21.3,  +8.0]  0.4983  1.0000    3    +6.2 
+Data Self: n40 - n80                       +0.9 [  -8.0, +10.7]  0.8552  1.0000    3    +8.0 
+Weak 1.7B: Self - SFT                      +0.4 [  -9.8, +10.7]  0.9156  1.0000    3    +8.9 
+Weak 1.7B: Distilled-8B - SFT              -0.9 [ -18.7, +14.2]  0.9493  1.0000    3   +12.0 
+Weak 1.7B: Distilled-8B - Self             -1.3 [ -14.2,  +8.9]  0.8714  1.0000    3    +7.6 
+OLMo-7B: Self - SFT                       -25.3 [ -38.7, -13.3]  0.0001  0.0024    3   -15.1 *
+OLMo-7B: Distilled - SFT                  -18.2 [ -34.7,  -3.1]  0.0192  0.6528    3    -5.3 
+OLMo-7B: Distilled - Self                  +7.1 [  -6.7, +22.2]  0.3165  1.0000    3   +19.6 
+OLMo-7B: SFT-anchored - SFT               -21.3 [ -36.0,  -8.9]  0.0001  0.0024    3   -10.7 *
+OLMo-7B: SFT-anchored - base-anchored      +4.0 [  +0.0,  +9.8]  0.0797  1.0000    3    +8.9 
+OLMo-7B: SFT-anchored fp32 - SFT           +4.9 [  -1.3, +12.0]  0.1451  1.0000    3   +10.7 
+OLMo-7B: SFT-anchored fp32 - fp16         +26.2 [ +12.4, +41.3]  0.0001  0.0024    3   +38.7 *
+OLMo-7B: base-anchored fp32 - SFT         -29.3 [ -44.4, -15.1]  0.0001  0.0024    3   -17.3 *
+Granite: Self fp32 - SFT                  -53.3 [ -73.3, -31.6]  0.0001  0.0024    3   -35.1 *
+Granite: Distilled fp32 - SFT              -8.9 [ -24.4,  +6.2]  0.2144  1.0000    3    +3.1 
+Granite: Distilled fp32 - Self fp32       +44.4 [ +25.3, +64.0]  0.0001  0.0038    3   +60.9 *
+Granite: SFT-anchored fp32 - SFT           +7.6 [  -4.0, +19.6]  0.1920  1.0000    3   +17.3 
+Granite: SFT-anchored fp32 - Self fp32    +60.9 [ +40.9, +81.3]  0.0001  0.0024    3   +77.8 *
+Main fp32: Distilled - SFT                +17.6 [  -0.8, +38.4]  0.0619  1.0000    5   +34.7 
+Main fp32: Self - SFT                      +6.1 [ -12.5, +28.0]  0.5787  1.0000    5   +24.0 
+Main fp32 pooled: Distilled - SFT         +12.9 [  -0.4, +28.5]  0.0581  1.0000    5   +25.7 
+Main fp32: Distilled - SFT lr5e-5         +17.8 [  +5.3, +32.0]  0.0039  0.1404    3   +29.3 
+OLMo-7B: SFT-anchored fp32 - base-anchored fp32  +34.2 [ +19.1, +49.8]  0.0001  0.0024    3   +47.1 *
+Main fp32: Distilled fp32 - fp16           -9.1 [ -19.2,  -0.3]  0.0463  1.0000    5    -1.6 
+Main fp32: Self fp32 - fp16               -10.4 [ -24.0,  +1.3]  0.0777  1.0000    5    -0.5 
+OLMo-7B: SFT 6ep - SFT                    +12.0 [  +1.3, +24.0]  0.0212  0.6996    3   +21.3 
+OLMo-7B: SFT-anchored fp32 - SFT 6ep       -7.1 [ -20.0,  +4.4]  0.2339  1.0000    3    +2.7 
+Granite: SFT 6ep - SFT                     -7.1 [ -35.1, +18.7]  0.5947  1.0000    3   +14.7 
+Granite: SFT-anchored fp32 - SFT 6ep      +14.7 [  -9.3, +41.3]  0.2654  1.0000    3   +37.3 
+Spearman rho (competence vs variant - SFT, n=9): 0.879, exact permutation p = 0.0034

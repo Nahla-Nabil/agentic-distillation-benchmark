@@ -1,0 +1,227 @@
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+🦥 Unsloth Zoo will now patch everything to make training faster!
+[      0s] loading student Qwen/Qwen3-4B-Instruct-2507 (seed 0) and teacher Qwen/Qwen3-14B
+==((====))==  Unsloth 2026.9.14: Fast Qwen3 patching. Transformers: 5.5.0.
+   \\   /|    Tesla T4. Num GPUs = 2. Max memory: 14.562 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.11.0+cu130. CUDA: 7.5. CUDA Toolkit: 13.0. Triton: 3.6.0
+\        /    Bfloat16 = FALSE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/398 [00:00<03:49,  1.73it/s]
+Loading weights:  15%|█▍        | 58/398 [00:00<00:03, 111.37it/s]
+Loading weights:  22%|██▏       | 88/398 [00:00<00:02, 148.32it/s]
+Loading weights:  31%|███▏      | 125/398 [00:00<00:01, 198.59it/s]
+Loading weights:  42%|████▏     | 168/398 [00:01<00:00, 253.06it/s]
+Loading weights:  53%|█████▎    | 209/398 [00:01<00:00, 291.77it/s]
+Loading weights:  62%|██████▏   | 246/398 [00:01<00:00, 312.64it/s]
+Loading weights:  72%|███████▏  | 287/398 [00:01<00:00, 338.24it/s]
+Loading weights:  82%|████████▏ | 325/398 [00:01<00:00, 349.52it/s]
+Loading weights:  92%|█████████▏| 366/398 [00:01<00:00, 357.77it/s]
+Loading weights: 100%|██████████| 398/398 [00:01<00:00, 230.31it/s]
+Unsloth 2026.9.14 patched 36 layers with 36 QKV layers, 36 O layers and 36 MLP layers.
+==((====))==  Unsloth 2026.9.14: Fast Qwen3 patching. Transformers: 5.5.0.
+   \\   /|    Tesla T4. Num GPUs = 2. Max memory: 14.562 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.11.0+cu130. CUDA: 7.5. CUDA Toolkit: 13.0. Triton: 3.6.0
+\        /    Bfloat16 = FALSE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/443 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/443 [00:02<20:19,  2.76s/it]
+Loading weights:   0%|          | 2/443 [00:03<09:54,  1.35s/it]
+Loading weights:   3%|▎         | 13/443 [00:03<01:05,  6.61it/s]
+Loading weights:   4%|▎         | 16/443 [00:03<00:54,  7.88it/s]
+Loading weights:   8%|▊         | 34/443 [00:04<00:28, 14.56it/s]
+Loading weights:  11%|█         | 48/443 [00:04<00:23, 17.08it/s]
+Loading weights:  17%|█▋        | 76/443 [00:05<00:10, 35.17it/s]
+Loading weights:  24%|██▍       | 108/443 [00:05<00:05, 60.50it/s]
+Loading weights:  31%|███       | 136/443 [00:05<00:03, 85.40it/s]
+Loading weights:  37%|███▋      | 164/443 [00:05<00:02, 112.47it/s]
+Loading weights:  44%|████▍     | 197/443 [00:05<00:01, 146.82it/s]
+Loading weights:  52%|█████▏    | 232/443 [00:05<00:01, 184.40it/s]
+Loading weights:  60%|██████    | 266/443 [00:05<00:00, 217.06it/s]
+Loading weights:  67%|██████▋   | 298/443 [00:05<00:00, 238.39it/s]
+Loading weights:  77%|███████▋  | 339/443 [00:05<00:00, 274.42it/s]
+Loading weights:  85%|████████▍ | 375/443 [00:05<00:00, 289.33it/s]
+Loading weights:  95%|█████████▌| 422/443 [00:06<00:00, 169.82it/s]
+Loading weights: 100%|██████████| 443/443 [00:06<00:00, 67.71it/s] 
+[    117s] replay fp16: 80 optimizer steps
+`use_return_dict` is deprecated! Use `return_dict` instead!
+[    133s] [qwen4b_distilled/fp16] step 1/80 kd 2.5938 gnorm 1.854 t 5.7s peak ['7637', '11109'] | underflow 0.895 kdrel 0.00161 cos_logit 0.99997 cos_adapter 0.99843
+[    138s] [qwen4b_distilled/fp16] step 2/80 kd 2.6406 gnorm 1.822 t 5.5s peak ['7806', '11091']
+[    144s] [qwen4b_distilled/fp16] step 3/80 kd 2.6162 gnorm 1.997 t 5.5s peak ['7875', '11097']
+[    149s] [qwen4b_distilled/fp16] step 4/80 kd 1.9053 gnorm 2.804 t 5.6s peak ['7893', '11098']
+[    158s] [qwen4b_distilled/fp16] step 5/80 kd 1.5867 gnorm 1.501 t 5.6s peak ['7767', '11098'] | underflow 0.902 kdrel 0.000768 cos_logit 0.99993 cos_adapter 0.98861
+[    164s] [qwen4b_distilled/fp16] step 6/80 kd 1.4136 gnorm 1.349 t 5.8s peak ['7893', '11098']
+[    169s] [qwen4b_distilled/fp16] step 7/80 kd 1.4509 gnorm 1.080 t 5.8s peak ['7858', '11095']
+[    175s] [qwen4b_distilled/fp16] step 8/80 kd 1.4148 gnorm 0.617 t 5.8s peak ['7928', '11101']
+[    181s] [qwen4b_distilled/fp16] step 9/80 kd 1.3413 gnorm 0.483 t 5.9s peak ['8015', '11109']
+[    190s] [qwen4b_distilled/fp16] step 10/80 kd 1.4314 gnorm 0.555 t 6.0s peak ['7749', '11097'] | underflow 0.907 kdrel 0.000985 cos_logit 0.99995 cos_adapter 0.99695
+[    196s] [qwen4b_distilled/fp16] step 11/80 kd 1.3528 gnorm 0.540 t 6.1s peak ['8050', '11112']
+[    202s] [qwen4b_distilled/fp16] step 12/80 kd 1.3169 gnorm 0.391 t 6.0s peak ['7893', '11098']
+[    209s] [qwen4b_distilled/fp16] step 13/80 kd 1.2422 gnorm 0.350 t 6.1s peak ['7998', '11107']
+[    215s] [qwen4b_distilled/fp16] step 14/80 kd 1.2227 gnorm 0.496 t 6.2s peak ['7875', '11097']
+[    224s] [qwen4b_distilled/fp16] step 15/80 kd 1.2976 gnorm 0.512 t 6.6s peak ['7942', '11113'] | underflow 0.903 kdrel 0.00166 cos_logit 0.99996 cos_adapter 0.99933
+[    231s] [qwen4b_distilled/fp16] step 16/80 kd 1.2083 gnorm 0.351 t 6.4s peak ['7980', '11110']
+[    237s] [qwen4b_distilled/fp16] step 17/80 kd 1.1951 gnorm 0.304 t 6.4s peak ['7875', '11097']
+[    244s] [qwen4b_distilled/fp16] step 18/80 kd 1.2659 gnorm 0.403 t 6.4s peak ['7998', '11107']
+[    250s] [qwen4b_distilled/fp16] step 19/80 kd 1.2668 gnorm 0.399 t 6.3s peak ['7893', '11098']
+[    260s] [qwen4b_distilled/fp16] step 20/80 kd 1.2566 gnorm 0.255 t 6.3s peak ['7749', '11097'] | underflow 0.91 kdrel 0.00156 cos_logit 0.99996 cos_adapter 0.99793
+[    266s] [qwen4b_distilled/fp16] step 21/80 kd 1.1016 gnorm 0.234 t 6.4s peak ['8015', '11109']
+[    272s] [qwen4b_distilled/fp16] step 22/80 kd 1.1648 gnorm 0.355 t 6.3s peak ['7980', '11106']
+[    279s] [qwen4b_distilled/fp16] step 23/80 kd 1.1831 gnorm 0.386 t 6.1s peak ['7702', '11088']
+[    285s] [qwen4b_distilled/fp16] step 24/80 kd 1.1465 gnorm 0.223 t 6.2s peak ['8068', '11113']
+[    294s] [qwen4b_distilled/fp16] step 25/80 kd 1.0137 gnorm 0.162 t 6.3s peak ['7785', '11100'] | underflow 0.902 kdrel 0.000453 cos_logit 0.99993 cos_adapter 0.99799
+[    300s] [qwen4b_distilled/fp16] step 26/80 kd 1.1567 gnorm 0.335 t 6.1s peak ['7824', '11092']
+[    307s] [qwen4b_distilled/fp16] step 27/80 kd 1.0896 gnorm 0.250 t 6.4s peak ['8068', '11113']
+[    313s] [qwen4b_distilled/fp16] step 28/80 kd 1.0195 gnorm 0.192 t 6.4s peak ['7998', '11107']
+[    320s] [qwen4b_distilled/fp16] step 29/80 kd 1.0042 gnorm 0.338 t 6.3s peak ['7893', '11098']
+[    329s] [qwen4b_distilled/fp16] step 30/80 kd 1.0787 gnorm 0.238 t 6.2s peak ['7784', '11100'] | underflow 0.876 kdrel 0.00155 cos_logit 0.99993 cos_adapter 0.99730
+[    335s] [qwen4b_distilled/fp16] step 31/80 kd 1.0901 gnorm 0.144 t 6.2s peak ['8068', '11113']
+[    341s] [qwen4b_distilled/fp16] step 32/80 kd 1.0529 gnorm 0.350 t 6.2s peak ['7875', '11097']
+[    348s] [qwen4b_distilled/fp16] step 33/80 kd 1.0244 gnorm 0.221 t 6.2s peak ['7997', '11107']
+[    354s] [qwen4b_distilled/fp16] step 34/80 kd 1.0569 gnorm 0.272 t 6.2s peak ['7823', '11094']
+[    363s] [qwen4b_distilled/fp16] step 35/80 kd 0.9764 gnorm 0.284 t 6.3s peak ['7767', '11098'] | underflow 0.906 kdrel 0.00121 cos_logit 0.99993 cos_adapter 0.99817
+[    370s] [qwen4b_distilled/fp16] step 36/80 kd 0.9907 gnorm 0.134 t 6.3s peak ['7980', '11106']
+[    376s] [qwen4b_distilled/fp16] step 37/80 kd 0.9468 gnorm 0.304 t 6.4s peak ['8103', '11116']
+[    383s] [qwen4b_distilled/fp16] step 38/80 kd 1.0518 gnorm 0.305 t 6.4s peak ['8086', '11114']
+[    389s] [qwen4b_distilled/fp16] step 39/80 kd 0.9153 gnorm 0.267 t 6.3s peak ['7910', '11100']
+[    398s] [qwen4b_distilled/fp16] step 40/80 kd 0.9883 gnorm 0.290 t 6.2s peak ['7749', '11097'] | underflow 0.906 kdrel 0.000562 cos_logit 0.99991 cos_adapter 0.99776
+[    404s] [qwen4b_distilled/fp16] step 41/80 kd 1.0607 gnorm 0.129 t 6.1s peak ['7702', '11082']
+[    411s] [qwen4b_distilled/fp16] step 42/80 kd 1.0037 gnorm 0.271 t 6.1s peak ['7858', '11095']
+[    417s] [qwen4b_distilled/fp16] step 43/80 kd 1.0275 gnorm 0.167 t 6.2s peak ['7998', '11107']
+[    423s] [qwen4b_distilled/fp16] step 44/80 kd 1.0276 gnorm 0.356 t 6.1s peak ['7784', '11100']
+[    433s] [qwen4b_distilled/fp16] step 45/80 kd 0.8678 gnorm 0.195 t 6.4s peak ['7750', '11098'] | underflow 0.91 kdrel 0.00313 cos_logit 0.99992 cos_adapter 0.99835
+[    439s] [qwen4b_distilled/fp16] step 46/80 kd 1.0090 gnorm 0.395 t 6.3s peak ['7893', '11098']
+[    445s] [qwen4b_distilled/fp16] step 47/80 kd 0.9528 gnorm 0.087 t 6.3s peak ['7925', '11112']
+[    452s] [qwen4b_distilled/fp16] step 48/80 kd 0.9153 gnorm 0.320 t 6.3s peak ['7963', '11113']
+[    458s] [qwen4b_distilled/fp16] step 49/80 kd 1.0052 gnorm 0.101 t 6.2s peak ['7876', '11097']
+[    467s] [qwen4b_distilled/fp16] step 50/80 kd 0.9519 gnorm 0.499 t 6.4s peak ['7960', '11114'] | underflow 0.911 kdrel 0.000814 cos_logit 0.99995 cos_adapter 0.99941
+[    474s] [qwen4b_distilled/fp16] step 51/80 kd 0.9066 gnorm 0.377 t 6.4s peak ['7998', '11107']
+[    480s] [qwen4b_distilled/fp16] step 52/80 kd 0.8647 gnorm 0.239 t 6.3s peak ['7876', '11100']
+[    487s] [qwen4b_distilled/fp16] step 53/80 kd 0.9434 gnorm 0.532 t 6.2s peak ['7876', '11097']
+[    493s] [qwen4b_distilled/fp16] step 54/80 kd 0.8585 gnorm 0.107 t 6.3s peak ['7893', '11098']
+[    502s] [qwen4b_distilled/fp16] step 55/80 kd 0.8792 gnorm 0.353 t 6.4s peak ['7872', '11107'] | underflow 0.896 kdrel 0.00212 cos_logit 0.99986 cos_adapter 0.99756
+[    509s] [qwen4b_distilled/fp16] step 56/80 kd 0.9562 gnorm 0.152 t 6.2s peak ['8051', '11112']
+[    515s] [qwen4b_distilled/fp16] step 57/80 kd 0.9507 gnorm 0.305 t 6.2s peak ['7854', '11106']
+[    521s] [qwen4b_distilled/fp16] step 58/80 kd 0.9467 gnorm 0.299 t 6.2s peak ['7876', '11097']
+[    528s] [qwen4b_distilled/fp16] step 59/80 kd 0.9628 gnorm 0.116 t 6.2s peak ['7772', '11088']
+[    537s] [qwen4b_distilled/fp16] step 60/80 kd 0.9644 gnorm 0.385 t 6.4s peak ['7960', '11114'] | underflow 0.901 kdrel 0.00099 cos_logit 0.99992 cos_adapter 0.99902
+[    544s] [qwen4b_distilled/fp16] step 61/80 kd 0.9135 gnorm 0.143 t 6.3s peak ['7998', '11107']
+[    550s] [qwen4b_distilled/fp16] step 62/80 kd 0.8894 gnorm 0.236 t 6.4s peak ['8068', '11113']
+[    556s] [qwen4b_distilled/fp16] step 63/80 kd 0.9418 gnorm 0.117 t 6.3s peak ['8051', '11112']
+[    563s] [qwen4b_distilled/fp16] step 64/80 kd 0.9365 gnorm 0.156 t 6.2s peak ['7806', '11095']
+[    572s] [qwen4b_distilled/fp16] step 65/80 kd 0.8887 gnorm 0.092 t 6.2s peak ['7767', '11098'] | underflow 0.902 kdrel 0.00181 cos_logit 0.99992 cos_adapter 0.99850
+[    578s] [qwen4b_distilled/fp16] step 66/80 kd 0.8654 gnorm 0.119 t 6.5s peak ['7875', '11097']
+[    585s] [qwen4b_distilled/fp16] step 67/80 kd 0.8721 gnorm 0.078 t 6.3s peak ['8068', '11113']
+[    591s] [qwen4b_distilled/fp16] step 68/80 kd 0.9097 gnorm 0.150 t 6.4s peak ['8015', '11109']
+[    598s] [qwen4b_distilled/fp16] step 69/80 kd 0.8936 gnorm 0.147 t 6.4s peak ['8032', '11110']
+[    607s] [qwen4b_distilled/fp16] step 70/80 kd 0.9532 gnorm 0.109 t 6.1s peak ['7559', '11081'] | underflow 0.9 kdrel 0.00301 cos_logit 0.99992 cos_adapter 0.99865
+[    613s] [qwen4b_distilled/fp16] step 71/80 kd 0.9614 gnorm 0.241 t 6.3s peak ['7980', '11106']
+[    620s] [qwen4b_distilled/fp16] step 72/80 kd 0.9603 gnorm 0.139 t 6.2s peak ['7893', '11098']
+[    626s] [qwen4b_distilled/fp16] step 73/80 kd 0.9171 gnorm 0.207 t 6.2s peak ['7893', '11098']
+[    632s] [qwen4b_distilled/fp16] step 74/80 kd 0.9939 gnorm 0.279 t 6.3s peak ['7997', '11113']
+[    641s] [qwen4b_distilled/fp16] step 75/80 kd 0.9424 gnorm 0.085 t 6.2s peak ['7732', '11095'] | underflow 0.894 kdrel 0.00144 cos_logit 0.99990 cos_adapter 0.99828
+[    648s] [qwen4b_distilled/fp16] step 76/80 kd 0.9645 gnorm 0.316 t 6.2s peak ['7910', '11100']
+[    654s] [qwen4b_distilled/fp16] step 77/80 kd 0.9777 gnorm 0.226 t 6.2s peak ['7893', '11098']
+[    660s] [qwen4b_distilled/fp16] step 78/80 kd 0.9297 gnorm 0.073 t 6.3s peak ['7840', '11094']
+[    667s] [qwen4b_distilled/fp16] step 79/80 kd 0.9196 gnorm 0.118 t 6.3s peak ['8068', '11113']
+[    676s] [qwen4b_distilled/fp16] step 80/80 kd 0.9502 gnorm 0.147 t 6.1s peak ['7697', '11092'] | underflow 0.895 kdrel 0.00244 cos_logit 0.99991 cos_adapter 0.99852
+[    676s] replay fp16 done: {"n_steps": 80, "kd_nonfinite_microbatches": 0, "grad_nonfinite_entries": 0, "step_time_s_mean_clean": 6.202029669904762, "peak_mib_max_clean": [8103.20654296875, 11115.9287109375], "kd_by_10": {"10": 1.431396484375, "20": 1.256591796875, "30": 1.0787353515625, "40": 0.98828125, "50": 0.951904296875, "60": 0.96435546875, "70": 0.9532470703125, "80": 0.9501953125}, "diag_mean_teacher_prob_underflow_frac": 0.9009410049911102, "diag_mean_teacher_mass_on_underflowed_per_position": 0.00018802372053393593, "diag_mean_teacher_prob_zero_frac_low": 0.9009410049911102, "diag_mean_teacher_prob_zero_frac_
+[    676s] replay fp32: 80 optimizer steps
+[    685s] [qwen4b_distilled/fp32] step 1/80 kd 2.5963 gnorm 1.914 t 6.5s peak ['8994', '11109'] | underflow 0.895 kdrel 0.00161 cos_logit 0.99997 cos_adapter 0.99843
+[    692s] [qwen4b_distilled/fp32] step 2/80 kd 2.6436 gnorm 1.846 t 6.4s peak ['9100', '11091']
+[    698s] [qwen4b_distilled/fp32] step 3/80 kd 2.6182 gnorm 2.010 t 6.4s peak ['9190', '11097']
+[    705s] [qwen4b_distilled/fp32] step 4/80 kd 1.9123 gnorm 2.786 t 6.4s peak ['9213', '11098']
+[    714s] [qwen4b_distilled/fp32] step 5/80 kd 1.5822 gnorm 1.539 t 6.3s peak ['9087', '11098'] | underflow 0.902 kdrel 0.00112 cos_logit 0.99993 cos_adapter 0.98297
+[    720s] [qwen4b_distilled/fp32] step 6/80 kd 1.3887 gnorm 1.465 t 6.5s peak ['9213', '11098']
+[    727s] [qwen4b_distilled/fp32] step 7/80 kd 1.6140 gnorm 10.298 t 6.4s peak ['9168', '11095']
+[    733s] [qwen4b_distilled/fp32] step 8/80 kd 1.4314 gnorm 1.920 t 6.4s peak ['9259', '11101']
+[    740s] [qwen4b_distilled/fp32] step 9/80 kd 1.3236 gnorm 1.112 t 6.4s peak ['9372', '11109']
+[    749s] [qwen4b_distilled/fp32] step 10/80 kd 1.4140 gnorm 0.515 t 6.4s peak ['9065', '11097'] | underflow 0.907 kdrel 0.00205 cos_logit 0.99994 cos_adapter 0.99659
+[    756s] [qwen4b_distilled/fp32] step 11/80 kd 1.4046 gnorm 0.439 t 6.5s peak ['9418', '11112']
+[    762s] [qwen4b_distilled/fp32] step 12/80 kd 1.4331 gnorm 0.519 t 6.4s peak ['9213', '11098']
+[    769s] [qwen4b_distilled/fp32] step 13/80 kd 1.3833 gnorm 0.533 t 6.4s peak ['9349', '11107']
+[    775s] [qwen4b_distilled/fp32] step 14/80 kd 1.3200 gnorm 0.603 t 6.4s peak ['9191', '11097']
+[    785s] [qwen4b_distilled/fp32] step 15/80 kd 1.3627 gnorm 0.452 t 6.4s peak ['9315', '11113'] | underflow 0.903 kdrel 0.000973 cos_logit 0.99995 cos_adapter 0.99628
+[    791s] [qwen4b_distilled/fp32] step 16/80 kd 1.2204 gnorm 0.251 t 6.5s peak ['9327', '11110']
+[    798s] [qwen4b_distilled/fp32] step 17/80 kd 1.1709 gnorm 0.342 t 6.4s peak ['9191', '11097']
+[    804s] [qwen4b_distilled/fp32] step 18/80 kd 1.2137 gnorm 0.486 t 6.4s peak ['9349', '11107']
+[    811s] [qwen4b_distilled/fp32] step 19/80 kd 1.2008 gnorm 0.517 t 6.3s peak ['9213', '11098']
+[    820s] [qwen4b_distilled/fp32] step 20/80 kd 1.2545 gnorm 0.422 t 6.3s peak ['9064', '11097'] | underflow 0.91 kdrel 0.00123 cos_logit 0.99995 cos_adapter 0.99683
+[    826s] [qwen4b_distilled/fp32] step 21/80 kd 1.1375 gnorm 0.307 t 6.4s peak ['9372', '11109']
+[    833s] [qwen4b_distilled/fp32] step 22/80 kd 1.2595 gnorm 0.502 t 6.4s peak ['9327', '11106']
+[    839s] [qwen4b_distilled/fp32] step 23/80 kd 1.2660 gnorm 0.545 t 6.3s peak ['8965', '11088']
+[    846s] [qwen4b_distilled/fp32] step 24/80 kd 1.1848 gnorm 0.360 t 6.4s peak ['9440', '11113']
+[    855s] [qwen4b_distilled/fp32] step 25/80 kd 1.0119 gnorm 0.168 t 6.5s peak ['9110', '11100'] | underflow 0.902 kdrel 0.000424 cos_logit 0.99993 cos_adapter 0.99711
+[    862s] [qwen4b_distilled/fp32] step 26/80 kd 1.1318 gnorm 0.270 t 6.2s peak ['9123', '11092']
+[    868s] [qwen4b_distilled/fp32] step 27/80 kd 1.0686 gnorm 0.341 t 6.5s peak ['9441', '11113']
+[    875s] [qwen4b_distilled/fp32] step 28/80 kd 1.0244 gnorm 0.287 t 6.4s peak ['9350', '11107']
+[    881s] [qwen4b_distilled/fp32] step 29/80 kd 1.0310 gnorm 0.206 t 6.4s peak ['9214', '11098']
+[    890s] [qwen4b_distilled/fp32] step 30/80 kd 1.1203 gnorm 0.230 t 6.2s peak ['9110', '11100'] | underflow 0.876 kdrel 0.000583 cos_logit 0.99994 cos_adapter 0.99761
+[    897s] [qwen4b_distilled/fp32] step 31/80 kd 1.1126 gnorm 0.286 t 6.3s peak ['9440', '11113']
+[    903s] [qwen4b_distilled/fp32] step 32/80 kd 1.0591 gnorm 0.252 t 6.3s peak ['9190', '11097']
+[    909s] [qwen4b_distilled/fp32] step 33/80 kd 1.0332 gnorm 0.214 t 6.3s peak ['9349', '11107']
+[    916s] [qwen4b_distilled/fp32] step 34/80 kd 1.0659 gnorm 0.191 t 6.3s peak ['9123', '11094']
+[    925s] [qwen4b_distilled/fp32] step 35/80 kd 0.9801 gnorm 0.239 t 6.5s peak ['9087', '11098'] | underflow 0.906 kdrel 0.00114 cos_logit 0.99993 cos_adapter 0.99613
+[    932s] [qwen4b_distilled/fp32] step 36/80 kd 0.9888 gnorm 0.274 t 6.4s peak ['9327', '11106']
+[    938s] [qwen4b_distilled/fp32] step 37/80 kd 0.9364 gnorm 0.206 t 6.5s peak ['9486', '11116']
+[    945s] [qwen4b_distilled/fp32] step 38/80 kd 1.0477 gnorm 0.173 t 6.4s peak ['9464', '11114']
+[    951s] [qwen4b_distilled/fp32] step 39/80 kd 0.9386 gnorm 0.172 t 6.4s peak ['9236', '11100']
+[    960s] [qwen4b_distilled/fp32] step 40/80 kd 1.0181 gnorm 0.276 t 6.3s peak ['9065', '11097'] | underflow 0.906 kdrel 0.000145 cos_logit 0.99992 cos_adapter 0.99775
+[    967s] [qwen4b_distilled/fp32] step 41/80 kd 1.0418 gnorm 0.116 t 6.2s peak ['8965', '11082']
+[    973s] [qwen4b_distilled/fp32] step 42/80 kd 0.9725 gnorm 0.191 t 6.2s peak ['9168', '11095']
+[    979s] [qwen4b_distilled/fp32] step 43/80 kd 1.0024 gnorm 0.148 t 6.3s peak ['9349', '11107']
+[    986s] [qwen4b_distilled/fp32] step 44/80 kd 1.0208 gnorm 0.169 t 6.1s peak ['9110', '11100']
+[    995s] [qwen4b_distilled/fp32] step 45/80 kd 0.8589 gnorm 0.088 t 6.5s peak ['9065', '11098'] | underflow 0.91 kdrel 0.00235 cos_logit 0.99991 cos_adapter 0.99699
+[   1002s] [qwen4b_distilled/fp32] step 46/80 kd 0.9748 gnorm 0.217 t 6.4s peak ['9214', '11098']
+[   1008s] [qwen4b_distilled/fp32] step 47/80 kd 0.9334 gnorm 0.196 t 6.3s peak ['9292', '11112']
+[   1015s] [qwen4b_distilled/fp32] step 48/80 kd 0.8919 gnorm 0.174 t 6.4s peak ['9315', '11113']
+[   1021s] [qwen4b_distilled/fp32] step 49/80 kd 0.9539 gnorm 0.199 t 6.3s peak ['9191', '11097']
+[   1031s] [qwen4b_distilled/fp32] step 50/80 kd 0.8902 gnorm 0.114 t 6.5s peak ['9338', '11114'] | underflow 0.911 kdrel 0.00011 cos_logit 0.99994 cos_adapter 0.99655
+[   1037s] [qwen4b_distilled/fp32] step 51/80 kd 0.8846 gnorm 0.095 t 6.4s peak ['9350', '11107']
+[   1043s] [qwen4b_distilled/fp32] step 52/80 kd 0.8326 gnorm 0.067 t 6.4s peak ['9191', '11100']
+[   1050s] [qwen4b_distilled/fp32] step 53/80 kd 0.8874 gnorm 0.098 t 6.3s peak ['9191', '11097']
+[   1056s] [qwen4b_distilled/fp32] step 54/80 kd 0.8280 gnorm 0.089 t 6.4s peak ['9214', '11098']
+[   1066s] [qwen4b_distilled/fp32] step 55/80 kd 0.8537 gnorm 0.065 t 6.5s peak ['9224', '11107'] | underflow 0.896 kdrel 0.0011 cos_logit 0.99987 cos_adapter 0.99644
+[   1072s] [qwen4b_distilled/fp32] step 56/80 kd 0.9035 gnorm 0.059 t 6.3s peak ['9418', '11112']
+[   1079s] [qwen4b_distilled/fp32] step 57/80 kd 0.8943 gnorm 0.068 t 6.3s peak ['9201', '11106']
+[   1085s] [qwen4b_distilled/fp32] step 58/80 kd 0.9068 gnorm 0.121 t 6.3s peak ['9191', '11097']
+[   1092s] [qwen4b_distilled/fp32] step 59/80 kd 0.9239 gnorm 0.066 t 6.3s peak ['9056', '11088']
+[   1101s] [qwen4b_distilled/fp32] step 60/80 kd 0.9079 gnorm 0.125 t 6.5s peak ['9338', '11114'] | underflow 0.901 kdrel 0.000625 cos_logit 0.99992 cos_adapter 0.99820
+[   1108s] [qwen4b_distilled/fp32] step 61/80 kd 0.8686 gnorm 0.095 t 6.4s peak ['9350', '11107']
+[   1114s] [qwen4b_distilled/fp32] step 62/80 kd 0.8452 gnorm 0.072 t 6.5s peak ['9441', '11113']
+[   1121s] [qwen4b_distilled/fp32] step 63/80 kd 0.8848 gnorm 0.079 t 6.4s peak ['9418', '11112']
+[   1127s] [qwen4b_distilled/fp32] step 64/80 kd 0.8788 gnorm 0.048 t 6.3s peak ['9101', '11095']
+[   1136s] [qwen4b_distilled/fp32] step 65/80 kd 0.8396 gnorm 0.072 t 6.3s peak ['9087', '11098'] | underflow 0.902 kdrel 0.000421 cos_logit 0.99992 cos_adapter 0.99707
+[   1143s] [qwen4b_distilled/fp32] step 66/80 kd 0.8263 gnorm 0.139 t 6.5s peak ['9190', '11097']
+[   1150s] [qwen4b_distilled/fp32] step 67/80 kd 0.8208 gnorm 0.091 t 6.4s peak ['9440', '11113']
+[   1156s] [qwen4b_distilled/fp32] step 68/80 kd 0.8418 gnorm 0.113 t 6.4s peak ['9372', '11109']
+[   1163s] [qwen4b_distilled/fp32] step 69/80 kd 0.8394 gnorm 0.061 t 6.4s peak ['9395', '11110']
+[   1172s] [qwen4b_distilled/fp32] step 70/80 kd 0.8909 gnorm 0.117 t 6.2s peak ['8817', '11081'] | underflow 0.9 kdrel 0.00158 cos_logit 0.99992 cos_adapter 0.99735
+[   1178s] [qwen4b_distilled/fp32] step 71/80 kd 0.8995 gnorm 0.201 t 6.4s peak ['9327', '11106']
+[   1185s] [qwen4b_distilled/fp32] step 72/80 kd 0.9117 gnorm 0.108 t 6.3s peak ['9213', '11098']
+[   1191s] [qwen4b_distilled/fp32] step 73/80 kd 0.8675 gnorm 0.122 t 6.3s peak ['9213', '11098']
+[   1197s] [qwen4b_distilled/fp32] step 74/80 kd 0.9216 gnorm 0.122 t 6.4s peak ['9349', '11113']
+[   1207s] [qwen4b_distilled/fp32] step 75/80 kd 0.8896 gnorm 0.050 t 6.4s peak ['9042', '11095'] | underflow 0.894 kdrel 0.000707 cos_logit 0.99989 cos_adapter 0.99732
+[   1213s] [qwen4b_distilled/fp32] step 76/80 kd 0.9226 gnorm 0.253 t 6.3s peak ['9236', '11100']
+[   1220s] [qwen4b_distilled/fp32] step 77/80 kd 0.9274 gnorm 0.147 t 6.3s peak ['9213', '11098']
+[   1226s] [qwen4b_distilled/fp32] step 78/80 kd 0.8741 gnorm 0.093 t 6.4s peak ['9145', '11094']
+[   1233s] [qwen4b_distilled/fp32] step 79/80 kd 0.8664 gnorm 0.110 t 6.5s peak ['9440', '11113']
+[   1242s] [qwen4b_distilled/fp32] step 80/80 kd 0.8865 gnorm 0.111 t 6.2s peak ['8997', '11092'] | underflow 0.895 kdrel 0.00135 cos_logit 0.99990 cos_adapter 0.99679
+[   1242s] replay fp32 done: {"n_steps": 80, "kd_nonfinite_microbatches": 0, "grad_nonfinite_entries": 0, "step_time_s_mean_clean": 6.369322203412684, "peak_mib_max_clean": [9486.3369140625, 11115.9287109375], "kd_by_10": {"10": 1.4140084087848663, "20": 1.2545273900032043, "30": 1.1202519237995148, "40": 1.0181041359901428, "50": 0.8902314007282257, "60": 0.9078855514526367, "70": 0.8909302651882172, "80": 0.8864764720201492}, "diag_mean_teacher_prob_underflow_frac": 0.9009410049911102, "diag_mean_teacher_mass_on_underflowed_per_position": 0.00018802372053393593, "diag_mean_teacher_prob_zero_frac_low": 0.9009410049911102
+[   1242s] wrote /kaggle/working/diagnostics/precision_qwen4b_distilled_seed0.json

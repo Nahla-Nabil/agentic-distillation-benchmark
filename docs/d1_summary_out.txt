@@ -1,0 +1,29 @@
+env: {'torch': '2.11.0+cu130', 'cuda': '13.0', 'unsloth': '2026.9.14', 'unsloth_zoo': '2026.12.6', 'transformers': '5.5.0', 'peft': '0.21.2', 'bitsandbytes': '0.51.0', 'gpus': ['Tesla T4', 'Tesla T4'], 'bf16_supported': False}
+dtypes (identical in all settings): {'student_logits': 'torch.float16', 'teacher_logits': 'torch.float16', 'lm_head_hook': {'dtype': 'torch.float16', 'autocast': False}, 'autocast_enabled_in_loop': False, 'adapter_param': ['torch.float32'], 'adapter_grad': ['torch.float32'], 'adamw_exp_avg': 'torch.float32', 'adamw_exp_avg_sq': 'torch.float32', 'base_layer_class': 'Linear4bit', 'base_compute_dtype': 'torch.float16'}
+loss scalar dtype: fp16 setting torch.float16 | fp32 setting torch.float32
+
+setting | traj | KD@10 -> KD@80 | nonfinite KD / grad | step s | peak MiB GPU0/GPU1 | underflow frac | mass lost/pos | kd16-kd32 mean
+qwen4b_distilled      fp16 | 1.431 -> 0.950 | 0 / 0 | 6.20 | 8103/11116 | 0.901 | 1.9e-04 | -0.0017
+qwen4b_distilled      fp32 | 1.414 -> 0.886 | 0 / 0 | 6.37 | 9486/11116 | 0.901 | 1.9e-04 | -0.0012
+olmo7b_base_anchored  fp16 | 0.271 -> 0.743 | 0 / 0 | 6.19 | 9134/4953 | 0.214 | 2.3e-04 | -0.0011
+olmo7b_base_anchored  fp32 | 0.200 -> 0.080 | 0 / 0 | 6.27 | 10130/4953 | 0.214 | 2.3e-04 | -0.0011
+olmo7b_sft_anchored   fp16 | 0.308 -> 1.240 | 0 / 0 | 6.25 | 9134/5105 | 0.063 | 9.0e-05 | -0.0011
+olmo7b_sft_anchored   fp32 | 0.207 -> 0.023 | 0 / 0 | 6.38 | 10130/5105 | 0.063 | 9.0e-05 | -0.0012
+
+KD-gradient agreement (adapters) on identical logits, binned by the true (fp32) KD at that step; step 1 excluded
+  qwen4b_distilled      KD in [0.3, 99): n=32 cosine mean 0.997 min 0.983; norm ratio fp16/fp32 0.90-1.03
+  olmo7b_base_anchored  KD in [0, 0.05): n= 1 cosine mean 0.967 min 0.967; norm ratio fp16/fp32 0.99-0.99
+  olmo7b_base_anchored  KD in [0.05, 0.3): n=17 cosine mean 0.989 min 0.961; norm ratio fp16/fp32 0.93-1.03
+  olmo7b_base_anchored  KD in [0.3, 99): n=14 cosine mean 0.996 min 0.988; norm ratio fp16/fp32 0.82-0.97
+  olmo7b_sft_anchored   KD in [0, 0.05): n=10 cosine mean 0.846 min 0.768; norm ratio fp16/fp32 0.96-1.41
+  olmo7b_sft_anchored   KD in [0.05, 0.3): n= 6 cosine mean 0.979 min 0.953; norm ratio fp16/fp32 0.89-1.10
+  olmo7b_sft_anchored   KD in [0.3, 99): n=16 cosine mean 0.998 min 0.995; norm ratio fp16/fp32 0.90-0.98
+  olmo7b_base_anchored step 1 (student = reference, true KD gradient 0): cosine -0.122, fp16 norm 7.9x fp32
+
+adapter update after 80 steps, fp16 vs fp32 replay (same init, same batches):
+  qwen4b_distilled      cosine 0.72, |fp16-fp32| / |fp32 update| 0.80
+  olmo7b_base_anchored  cosine 0.45, |fp16-fp32| / |fp32 update| 1.43
+  olmo7b_sft_anchored   cosine 0.60, |fp16-fp32| / |fp32 update| 1.04
+
+OLMo-7B SFT anchor (240 steps, incl. model load): 16.8 min
+data: {'qwen4b_distilled': {'n_examples': 640, 'len_median': 215, 'len_max': 242, 'vocab': 151936, 'fp32_logit_tensor_mib_at_median_len': 249.2236328125}, 'olmo7b_base_anchored': {'n_examples': 640, 'len_median': 218, 'len_max': 246, 'vocab': 100352, 'fp32_logit_tensor_mib_at_median_len': 166.90625}, 'olmo7b_sft_anchored': {'n_examples': 640, 'len_median': 218, 'len_max': 246, 'vocab': 100352, 'fp32_logit_tensor_mib_at_median_len': 166.90625}}

@@ -1,0 +1,546 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{cBlue}{HTML}{2A78D6}\definecolor{cNavy}{HTML}{184F95}\definecolor{cPink}{HTML}{E0569A}
+\definecolor{cGreen}{HTML}{008300}\definecolor{cGold}{HTML}{C98500}\definecolor{cGray}{HTML}{52514E}
+\usepackage[T1]{fontenc}
+\newcommand{\pend}{\textbf{[pending]}}
+
+\pdfinfo{/Title (Reference-Model Competence and Numerical Precision Are Associated with Whether Knowledge Distillation Helps Small Tool-Using Language Models: Evidence from Five Teacher-Student Pairs) /Author (Nahla Nabil Skaik, Ghadeer Nabil Skaik, Hasan Ali Razzaqi)}
+\begin{document}
+
+\title{Reference-Model Competence and Numerical Precision Are Associated with Whether Knowledge
+Distillation Helps Small Tool-Using Language Models: Evidence from Five Teacher--Student Pairs}
+
+\author{\IEEEauthorblockN{Nahla Nabil Skaik}
+\IEEEauthorblockA{Faculty of Computer Studies\\
+Arab Open University\\
+A'ali, Kingdom of Bahrain\\
+Email: nahla.nabil.52@gmail.com}
+\and
+\IEEEauthorblockN{Ghadeer Nabil Skaik}
+\IEEEauthorblockA{Faculty of Computer Studies\\
+Arab Open University\\
+A'ali, Kingdom of Bahrain\\
+Email: 6260197BH@std.aou.org.bh}
+\and
+\IEEEauthorblockN{Hasan Ali Razzaqi}
+\IEEEauthorblockA{Faculty of Computer Studies\\
+Arab Open University\\
+A'ali, Kingdom of Bahrain\\
+Email: hassan.razzaqi@aou.org.bh}}
+
+\maketitle
+
+\begin{abstract}
+Knowledge distillation is a common way to train small language models to call tools, but it is
+unclear whether its advantage over supervised fine-tuning (SFT) comes from the teacher's knowledge
+or from the distillation term keeping the student close to a reference model. In this study, five teacher--student pairs from three families (Qwen3, Granite, OLMo-2) were
+fine-tuned on 640 single-call examples with SFT, with distillation from a larger teacher, and with
+self-distillation from the student's frozen base model; two students were also distilled toward their
+own SFT checkpoints. The primary endpoint was success on chains of three and five calls to unseen tools, tested with a crossed bootstrap and Holm correction. In exploratory runs with the distillation term in 32-bit precision, self-distillation from base models
+scoring 6.7\% (Granite-3.3-2B) and 0\% (OLMo-2-7B) fell 53.3 and 29.3 points below SFT, while anchoring
+the same students to their own SFT checkpoints raised success by 60.9 and 34.2 points over self-distillation (adjusted
+$p\le.002$). Across nine variants from the four pairs above the floor (OLMo-2-1B stayed at the floor), the difference from SFT rose with the reference model's success
+(descriptive Spearman $\rho=0.88$; 0.75 to 0.94 omitting any family). For Qwen3-4B, distillation from Qwen3-14B exceeded SFT by 17.6 points
+in 32-bit precision (not significant) and by 26.7 points in 16-bit precision (adjusted
+$p=.004$); the anchored OLMo-2-7B student reached 8.0\% in 16-bit and 34.2\% in 32-bit precision.
+The benefit of distillation tracked reference competence and depended on the precision of the distillation term.
+\end{abstract}
+
+\begin{IEEEkeywords}
+knowledge distillation, self-distillation, tool use, large language models, mixed precision
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Small language models that call external tools are cheaper to deploy than large ones, and a common
+way to train them is to distill a larger teacher into a smaller student~\cite{Hinton15,Kang25}. A 4-bit 4B student fits on one 16-GB NVIDIA T4 graphics processing unit (GPU), which makes customer-service agents that call internal application programming interfaces (APIs) cheaper to run than with a 14B model. In tool use, a task often needs several calls in sequence, and one failed step fails the whole
+chain (in this study SFT reached 98.0\% on single calls but 71.9\% on chains of three and five).
+
+Why distillation helps is less clear than the fact that it does. The usual explanation is that the
+teacher's output distribution carries knowledge the student lacks~\cite{Hinton15}. A second explanation is that
+the distillation term acts as a regularizer: it keeps the student close to a reference
+distribution and limits how far a small training set can pull it. Studies, mostly of image
+classification, have found evidence for the second view~\cite{Yuan20,Stanton21,MasonWilliams25},
+while others have argued against it for text classification~\cite{Sultan23}.
+
+It remains unknown which explanation holds when a large language model (LLM) is fine-tuned for
+multi-step tool use, and whether the answer depends on how well the reference model performs the
+task. Studies that distill tool-using agents~\cite{Kang25} do not include a condition in which the
+student is its own teacher, so they cannot separate the teacher's knowledge from the effect of the
+distillation term itself, and they study one model family at a time. We hypothesized that a large
+part of the advantage of distillation over supervised fine-tuning (SFT) comes from anchoring the student to a reference
+distribution, and we asked whether this effect depends on the ability of that reference before
+training. We aimed to measure the advantage of distillation over SFT on multi-step chains with tools
+unseen in training, to divide it into an anchoring part and a teacher part, and to test the same
+recipe across model families. The scope is deliberately narrow: one training corpus of 640
+single-call examples, template-generated evaluation tasks, and students of up to 7B parameters
+trained with 4-bit adapters.
+
+This study makes three contributions. (1) Empirical knowledge: across nine distillation variants in
+four pairs from three families, the difference from SFT on multi-step tool use rose with the
+reference model's own competence on the task, and replacing an incompetent reference by a competent
+one inside the same model raised success by 34 to 61 points in two families. (2) Method: a
+self-distillation control that separates teacher knowledge from anchoring at the cost of one extra
+run, and a precision check of the distillation term, which changed the conclusion for one family on GPUs
+without the bfloat16 format. (3) A testable account of when anchoring helps, whose prediction for a
+third family was committed to the project repository (commit 1113432, 5 October 2026) before any distillation run from that family's teacher started; its direction held, without significance.
+
+\section{Related Work}
+
+\textbf{Distillation as regularization.} Knowledge distillation (KD) trains a student to match a
+teacher's temperature-softened output distribution~\cite{Hinton15}. A poorly trained teacher, and
+even soft targets with no teacher, still improve image classifiers~\cite{Yuan20}; students
+can generalize better while matching their teachers poorly~\cite{Stanton21}; and a study across
+many settings describes KD as a data-dependent regularizer~\cite{MasonWilliams25}. For text
+classification, KD and label smoothing were reported to change confidence in opposite directions
+\cite{Sultan23}.
+
+\textbf{Self-distillation and capacity.} Born-again networks outperform an identically sized teacher
+\cite{Furlanello18}, a network can distill its deeper layers into its shallower ones
+\cite{Zhang19}, and self-distillation progressively limits the functions a model can represent, with
+too many rounds leading to under-fitting~\cite{Mobahi20}. A teacher much larger than the student can
+also make KD fail~\cite{Cho19}, a gap that is zero when the student is its own teacher. Distillation toward the frozen starting model is the same Kullback--Leibler (KL) penalty that
+reinforcement learning from human feedback uses to keep a policy near its supervised model~\cite{Ouyang22}. For LLMs, KD has also been
+applied at the sequence level~\cite{KimRush16} and on-policy with other divergences
+\cite{Gu24,Agarwal24}; this study tests only the forward token-level KL term.
+
+\textbf{Tool use and fine-tuning.} Open models have been fine-tuned to call APIs~\cite{Patil23,Qin23}
+and tool-using agents distilled into 0.5B to 3B students~\cite{Kang25}. The Berkeley Function Calling Leaderboard (BFCL) evaluates serial and parallel
+calls and multi-step agentic settings, and reports memory and long-horizon reasoning as open challenges~\cite{Patil25}. Training on self-generated data reduces forgetting~\cite{YangSDFT24}, and fine-tuning results vary widely across
+seeds on small datasets~\cite{Dodge20,Du23,Bui25}. Half-precision training keeps a 32-bit copy of
+the weights and scales the loss because 16-bit values have a limited numerical range
+\cite{Micikevicius18}.
+
+\textbf{Research gap.} None of these studies combines multi-step tool use by
+LLMs, a self-distillation condition that separates teacher knowledge from anchoring, and a test of
+the same recipe across model families whose base models differ in competence.
+
+\section{Methodology}
+
+\subsection{Teacher--Student Pairs}
+
+Five pairs from three model families are used (Table~\ref{tab:pairs}). The main pair distills
+Qwen3-14B into Qwen3-4B-Instruct-2507~\cite{Yang25}; the second pair keeps the family and reduces
+the student to Qwen3-1.7B. Granite 3.3~\cite{Granite24} and OLMo-2~\cite{OLMo25} are open families
+with different training pipelines; Llama and Gemma were not used because they require per-account license approval. Every student
+is fine-tuned with quantized low-rank adaptation (QLoRA)~\cite{Dettmers23}: base weights stay frozen in 4-bit precision and only
+low-rank adapters~\cite{Hu22} are trained (rank 16, alpha 16, dropout 0, all seven linear
+projections, identical everywhere). Logit-level KD requires a shared vocabulary; the tokenizers of
+each pair were checked for identical vocabulary, special tokens and token ids (Qwen3: 151,643;
+Granite 3.3: 49,159; OLMo-2: 100,278).
+
+\begin{table}[t]
+\caption{Teacher--Student Pairs and Nominal Size Ratios}
+\label{tab:pairs}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\hline
+Pair & Teacher & Student & Size ratio\\
+\hline
+Main & Qwen3-14B & Qwen3-4B-Instruct-2507 & 3.5$\times$\\
+Second & Qwen3-8B & Qwen3-1.7B & 4.7$\times$\\
+Third & Granite-3.3-8B-Instruct & Granite-3.3-2B-Instruct & 4$\times$\\
+Fourth & OLMo-2-13B-Instruct & OLMo-2-7B-Instruct & 1.9$\times$\\
+Fifth & OLMo-2-7B-Instruct & OLMo-2-1B-Instruct & 7$\times$\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Training Conditions}
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, line width=0.6pt, minimum height=0.72cm}]
+\node[box, draw=cBlue, fill=cBlue!10, text width=1.45cm] (data) at (0,0)
+  {\textbf{Glaive v2}\\640 examples\\one call each\\8 tools};
+\node[box, draw=cNavy, fill=cNavy!10, text width=2.75cm] (sft) at (2.95,1.38) {\textbf{SFT}\\cross-entropy (CE)};
+\node[box, draw=cGreen, fill=cGreen!10, text width=2.75cm] (kd) at (2.95,0.46) {\textbf{Distilled}\\CE + KD, larger teacher};
+\node[box, draw=cPink, fill=cPink!10, text width=2.75cm] (self) at (2.95,-0.46) {\textbf{Self-distilled}\\CE + KD, frozen base};
+\node[box, draw=cPink, fill=cPink!10, text width=2.75cm] (anch) at (2.95,-1.38) {\textbf{SFT-anchored}\\CE + KD, own SFT model};
+\node[box, draw=cGold, fill=cGold!12, text width=1.45cm] (h) at (5.95,0)
+  {\textbf{Harness}\\chains of\\1, 3, 5 calls\\unseen tools};
+\node[box, draw=cGray, fill=cGray!8, text width=1.15cm] (st) at (7.95,0)
+  {\textbf{Statistics}\\crossed\\bootstrap,\\Holm};
+\foreach \n in {sft,kd,self,anch} {
+  \draw[->, cGray, line width=0.5pt] (data.east) -- (\n.west);
+  \draw[->, cGray, line width=0.5pt] (\n.east) -- (h.west);
+}
+\draw[->, cGray, line width=0.5pt] (h.east) -- (st.west);
+\end{tikzpicture}}
+\caption{Study design: one student and one dataset per pair; only the loss and its frozen reference
+change.}
+\label{fig:design}
+\end{figure}
+
+All conditions train the same student on the same data and differ only in the loss
+(Fig.~\ref{fig:design}). \emph{Base}:
+no fine-tuning (an untrained adapter, loaded through the same path). \emph{SFT}: cross-entropy on
+the tool-call completion only. \emph{Distilled}: cross-entropy combined with a distillation term,
+\begin{equation}
+L = w_{\mathrm{sft}}\,L_{\mathrm{CE}} + w_{\mathrm{kd}}\,L_{\mathrm{KD}},\label{eq:loss}
+\end{equation}
+where $L_{\mathrm{KD}}=T^2\,\mathrm{KL}(p_{\mathrm{teacher}}^{T}\,\|\,p_{\mathrm{student}}^{T})$ is the
+divergence between temperature-softened next-token distributions~\cite{Hinton15}, averaged over the
+same completion tokens ($T=2$, $w_{\mathrm{sft}}=w_{\mathrm{kd}}=0.5$). \emph{Self-distilled}: loss~(\ref{eq:loss}) with a frozen copy of
+the student before fine-tuning as teacher; it carries no information from a stronger model and can
+only hold the student near where it started~\cite{Furlanello18,Zhang19,Mobahi20}. \emph{SFT-anchored}
+(OLMo-2-7B and Granite-3.3-2B): the same loss with the student's own SFT checkpoint for that seed as the frozen
+reference, a competent model of the same family and size, as in born-again training
+\cite{Furlanello18}; the student itself starts from the base model and trains for the same three
+epochs, so it costs 480 student updates and 1,920 reference forward passes against 240 updates for
+SFT; a six-epoch SFT control matches the updates only. Three further SFT recipes test whether SFT
+is under-tuned: one epoch, a learning rate of $5\times10^{-5}$, and both. The anchoring weight is
+varied on the main pair ($w_{\mathrm{kd}}\in\{0.05,0.2,0.5,0.8\}$, $w_{\mathrm{sft}}=1-w_{\mathrm{kd}}$).
+A label-smoothing control ($\epsilon=0.1$) ran on two seeds (supplementary material). Training uses AdamW with a learning rate
+of $2\times10^{-4}$ (cosine, 3\% warm-up), no weight decay, 3 epochs, an effective batch of 8 (240
+steps) and a maximum length of 2,048 tokens. The main
+pair uses ten seeds for SFT and Self-distilled and five for Distilled and the one-epoch recipe; every
+other experiment uses three unless stated. Seeds 5--9 were added after the first analysis to
+increase power, and both results are reported.
+
+\textbf{Precision of the distillation term.} The T4 GPU has no bfloat16 support, so the logits of
+student and teacher are 16-bit floats (fp16), and in the main runs $L_{\mathrm{KD}}$ was computed in
+fp16: its log-softmax, softmax, KL divergence and average were all fp16. The fp32 setting casts both
+logit tensors to fp32 before the log-softmax. In both settings the cross-entropy uses the fp16 logits,
+no autocast or gradient scaling is applied, and the adapter weights, their gradients and the AdamW
+states are fp32. After the main results, the KD conditions in which the result could change a conclusion were
+repeated with $L_{\mathrm{KD}}$ computed in 32-bit floats (fp32), with everything else unchanged:
+Qwen3-4B Distilled and Self-distilled (seeds 0--4), OLMo-2-7B SFT-anchored and Self-distilled (seeds 0--2).
+The Granite pair, including its SFT-anchored condition, was trained with the fp32 term from the start. These runs
+were added to test a specific explanation and are reported as such.
+
+\subsection{Training Data}
+
+Examples come from the Glaive function-calling v2 corpus (Apache-2.0, 112,960 conversations). An
+example was kept only if it contains exactly one call to one of eight deterministic tools with that
+tool's most common argument signature (10,126 conversations; only 8 contain consecutive calls, so multi-step tasks are built
+separately). One hundred examples per tool were
+sampled and split 80/20 within each tool, giving 640 training and 160 held-out examples. Two
+ablations change only the training set: the same 800 examples from 2 or 4 tools, and nested subsets
+with 20 or 40 examples per tool. No training tool, argument schema or
+multi-call chain appears in evaluation (tool lists in the supplementary material).
+
+\subsection{Evaluation Harness}
+
+A task is a chain of 1, 3 or 5 tool calls. At every step the model receives the running
+conversation, including earlier tool results, and must emit a call in the form
+\texttt{<tool\_call>\{...\}</tool\_call>}. A step succeeds when the model calls the expected tool
+with arguments the tool accepts and executes; plain text, a different tool or rejected arguments
+count as a failed attempt, after which the error is returned and up to two retries are allowed. A
+task succeeds only if every step succeeds; in about one quarter of the tasks one step's first
+attempt is forced to fail, so recovery is also tested. Decoding is greedy with at most 256 new
+tokens and a 4,096-token context. 
+
+Qwen3-1.7B and the Qwen3 teachers are hybrid reasoning models; reasoning is disabled for them in
+training and evaluation, which matches the 4B student's prompt format; an earlier second-pair run with
+reasoning left on exhausted the token budget and is excluded (supplementary material). The Qwen3-14B, Granite-3.3-8B and OLMo-2-13B teachers are also evaluated without
+fine-tuning, in the 4-bit precision in which they produced the distillation targets.
+
+\textbf{Evaluation sets:} a primary set of 121 tasks (46, 40 and 35 at lengths 1, 3 and 5) from 21
+templates over six unseen tools (chains 3 and 5: 75 tasks, 15 templates); an extended set of 158 tasks from 38 templates over twelve tools;
+and the BFCL ``simple'' and ``multiple'' categories~\cite{Patil25} (100 examples each, main pair,
+2,048-token context), scored with a simplified name-and-value checker.
+
+\textbf{Endpoints:} the primary endpoint is success on chains of length 3 and 5 of the primary set.
+Secondary endpoints are chain-1 success, the extended set, BFCL accuracy and malformed-call rate,
+failure types, the seed-to-seed standard deviation and, for the main pair, a strict score that also
+requires every argument value to come from the request or an earlier tool result.
+
+\subsection{Implementation}
+
+Training and evaluation use Unsloth 2026.9.14, Transformers 5.5.0 and PyTorch 2.10 on two NVIDIA T4
+GPUs on Kaggle; the teacher runs in 4-bit precision on the second GPU and is never updated.
+Dependencies were not pinned; a replay of the first 80 steps under one fixed environment reproduced
+the fp16/fp32 loss behaviour (supplementary material).
+
+\subsection{Statistical Analysis}
+
+Success is averaged per seed and per task template, and two conditions are compared with a crossed
+bootstrap~\cite{Efron93,Owen07}: each of 20,000 resamples draws seeds and templates independently with
+replacement. Seeds and templates are both sources of variance, so resampling seeds alone would
+understate the uncertainty. The 95\% confidence interval (CI) is the 2.5th to 97.5th percentile and the
+two-sided $p$-value is twice the smaller tail proportion, floored at 1/20,000. Tasks are averaged
+within template and seed, so the template is the resampling unit. All tested contrasts form one family of
+47 and their $p$-values are adjusted with the Holm--Bonferroni procedure~\cite{Holm79}; the smallest
+attainable adjusted value is .002, and confidence intervals are not adjusted. The main-pair contrasts
+were planned; the SFT recipes, the second seed block, the anchored conditions, the fp32 repeats and the
+Granite pair were added after earlier results on the same primary set and are exploratory; the
+extended set, used for no decision, serves as confirmation. Across
+variants, the association between the reference model's own success and the difference from SFT is
+summarized by a Spearman correlation with an exact permutation $p$-value, which is descriptive
+because variants share students and baselines; a bootstrap over students and family omission
+show its uncertainty. The teacher increment is also computed on the primary and extended sets
+pooled, with a one-sided 95\% upper bound. Only contrasts with at least three shared seeds are
+tested; conditions with fewer seeds (base models and teachers) are
+reported by their means, and a pair in which every condition scores 0\% on chains 3 and 5 is
+reported on chain 1 only.
+
+\section{Results}
+
+
+
+\subsection{Main Pair: Distillation versus SFT}
+
+Table~\ref{tab:main} reports the main pair. On the primary endpoint Distilled reached 93.3\% and SFT 71.9\%; on the five shared seeds Distilled exceeded SFT by 26.7 points (95\% CI [+10.1, +44.8],
+adjusted $p=.004$).  No alternative SFT recipe differed from default SFT (on shared seeds: lower rate +4.0 [$-17.3$, +32.0];
+one epoch +3.7 [$-13.1$, +25.9]; adjusted $p=1.00$); the lower rate reduced the standard deviation
+from 14.9 to 2.0 points. Distilled exceeded the two lower-rate recipes by +26.7 [+14.7, +40.0] and
++28.9 [+14.7, +44.9] (adjusted $p=.002$).
+
+\begin{table}[t]
+\caption{Main Pair (Qwen3-14B to Qwen3-4B): Success Rate (\%) on the Primary Set, Mean (SD) over Seeds}
+\label{tab:main}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\hline
+Condition & Seeds & Chain 1 & Chains 3+5 & Overall\\
+\hline
+Base & 1 & 91.3 & 73.3 & 80.2\\
+SFT & 10 & 98.0 (2.2) & 71.9 (14.9) & 81.8 (9.7)\\
+SFT, one epoch$^\S$ & 5 & 100.0 (0.0) & 70.4 (6.4) & 81.7 (4.0)\\
+SFT, lr $5\times10^{-5}$$^\S$ & 3 & 100.0 (0.0) & 67.1 (2.0) & 79.6 (1.3)\\
+SFT, lr $5\times10^{-5}$, 1 ep.$^\S$ & 3 & 100.0 (0.0) & 64.9 (4.7) & 78.2 (2.9)\\
+Self-distilled & 10 & 94.6 (5.1) & 82.7 (3.7) & 87.2 (2.5)\\
+Distilled & 5 & 100.0 (0.0) & \textbf{93.3 (3.3)} & \textbf{95.9 (2.0)}\\
+Distilled, KD in fp32$^\S$ & 5 & 100.0 (0.0) & 84.3 (4.4) & 90.2 (2.7)\\
+\hline
+\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\scriptsize $^\S$Exploratory (Section~III-F); SFT seeds 5--9 were added later; SFT on seeds 0--4 (shared with Distilled): 66.7.}\\
+\end{tabular}
+\end{table}
+
+\subsection{Self-Distillation and the Teacher Increment}
+
+Table~\ref{tab:split} divides the difference between Distilled and SFT into two parts. Neither part
+was significant after correction; in both task pools the first part was larger, and the one-sided
+upper bound on Distilled minus Self-distilled was 8.2 points on the pooled sets. 
+With weights 0.05, 0.2, 0.5 and 0.8, Self-distilled reached 84.4\%, 87.1\%, 82.7\% and 84.0\%; no weight differed significantly (largest +4.9 [$-2.2$, +16.0]).
+
+\begin{table}[t]
+\caption{Main Pair: Decomposition of Distilled $-$ SFT on Chains 3+5 (Points, Adjusted $p$)}
+\label{tab:split}
+\centering\scriptsize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lcccc@{}}
+\hline
+ & \multicolumn{2}{c}{Primary (121 tasks)} & \multicolumn{2}{c}{Primary + ext.\ (279)}\\
+Contrast (seeds) & Diff.\ [nominal CI] & $p_{\mathrm{Holm}}$ & Diff.\ [nominal CI] & $p_{\mathrm{Holm}}$\\
+\hline
+Self $-$ SFT (10) & +10.8 [$-0.9$, +25.5] & 1.00 & +8.9 [+1.5, +18.5] & .47\\
+Dist.\ $-$ Self (5) & +10.1 [$-0.3$, +22.7] & 1.00 & +4.4 [+0.3, +9.1] & 1.00\\
+Self $-$ SFT, lr $5{\times}10^{-5}$$^\S$ (3) & +15.1 [+1.8, +29.8] & .78 & n/a & \\
+\hline
+\multicolumn{5}{@{}p{0.97\columnwidth}@{}}{\scriptsize Rows use different seeds. On the five seeds shared with Distilled, Self $-$ SFT is
++16.5 (primary) and +12.7 (pooled), so the two parts add to Distilled $-$ SFT (+26.7 and +17.1).}\\
+\end{tabular}
+\end{table}
+
+\subsection{Students from Three Model Families}
+
+Table~\ref{tab:pairsres} reports every pair, with the base models and teachers evaluated without
+fine-tuning, and Table~\ref{tab:contrasts} the differences from SFT. Fig.~\ref{fig:competence} plots
+each variant's difference from SFT against the reference model's own success; across the nine variants
+(fp32 where available) they correlated (Spearman $\rho=0.88$, permutation $p=.003$; 0.88 without the
+SFT-anchored points, 0.90 over the six fp16 variants). A bootstrap over students, templates and seeds gave a median $\rho$ of 0.81 [0.42, 0.98], and omitting one family gave 0.75 to 0.94. For Qwen3-1.7B the three training
+objectives differed by at most 1.3 points. The Granite-3.3-8B teacher reached 36.0\% (97.8\% on chain
+1), and Granite SFT-anchored was above SFT on each seed (+8.0, +9.3, +5.3). Six-epoch SFT reached
+41.3\% (OLMo-2-7B) and 60.4\% (Granite). For OLMo-2-1B every
+condition scored at most 0.4\% on chains 3 and 5 (chain 1: SFT 82.6\%, Self-distilled 28.3\%,
+Distilled 10.9\%, base 0\%).
+
+\begin{table}[t]
+\caption{Success Rate (\%) on Chains 3+5 by Student and Condition, Mean over Seeds}
+\label{tab:pairsres}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\hline
+Student & Base & Teacher & SFT & Self-dist. & SFT-anch. & Distilled\\
+\hline
+Qwen3-4B & 73.3 & 93.3 & 71.9 & 82.7 & n/a & 93.3\\
+Qwen3-1.7B & 41.3 & n/a & 77.8 & 78.2 & n/a & 76.9\\
+Granite-2B$^\S$ & 6.7 & 36.0 & 67.6 & 14.2$^\ddagger$ & 75.1$^\ddagger$ & 58.7$^\ddagger$\\
+OLMo-2-7B & 0.0 & 0.0 & 29.3 & 4.0 / 0.0$^\ddagger$ & 34.2$^\ddagger$ & 11.1\\
+OLMo-2-1B & 0.0 & 0.0$^\dagger$ & 0.4 & 0.0 & n/a & 0.0\\
+\hline
+\multicolumn{7}{@{}p{8.2cm}@{}}{\scriptsize Base and teacher evaluated once (template-bootstrap 95\% CI:
+Qwen3-4B base [56, 89], Qwen3-14B [84, 100], Qwen3-1.7B base [27, 56], Granite base [0, 16], Granite
+teacher [21, 51]; OLMo scores are 0 on every template). Seeds: Qwen3-4B as
+in Table~\ref{tab:main}, otherwise three. Qwen3-8B was not evaluated. $^\dagger$The 1B student's
+teacher is the same model as the OLMo-2-7B base. $^\ddagger$KD term in fp32 (Fig.~\ref{fig:precision}); x / y: fp16 / fp32. $^\S$Exploratory.}\\
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Contrasts on Chains 3+5 (Points, Nominal 95\% CI, Holm-Adjusted $p$)}
+\label{tab:contrasts}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\hline
+Student & Contrast (KD term) & Diff.\ [nominal 95\% CI] & $p_{\mathrm{Holm}}$\\
+\hline
+Qwen3-4B & Distilled $-$ SFT (fp16) & +26.7 [+10.1, +44.8] & .004\\
+ & Distilled $-$ SFT (fp32)$^\S$ & +17.6 [$-0.8$, +38.4] & 1.00\\
+ & Self $-$ SFT (fp32)$^\S$ & +6.1 [$-12.5$, +28.0] & 1.00\\
+ & Distilled fp32 $-$ fp16$^\S$ & $-9.1$ [$-19.2$, $-0.3$] & 1.00\\
+Qwen3-1.7B & Self $-$ SFT (fp16) & +0.4 [$-9.8$, +10.7] & 1.00\\
+ & Distilled $-$ SFT (fp16) & $-0.9$ [$-18.7$, +14.2] & 1.00\\
+Granite-2B & Self $-$ SFT (fp32)$^\S$ & $-53.3$ [$-73.3$, $-31.6$] & .002\\
+ & Distilled $-$ SFT (fp32)$^\S$ & $-8.9$ [$-24.4$, +6.2] & 1.00\\
+ & SFT-anch.\ $-$ SFT (fp32)$^\S$ & +7.6 [$-4.0$, +19.6] & 1.00\\
+ & SFT-anch.\ $-$ Self (fp32)$^\S$ & +60.9 [+40.9, +81.3] & .002\\
+ & SFT-anch.\ $-$ SFT 6 ep.$^\S$ & +14.7 [$-9.3$, +41.3] & 1.00\\
+OLMo-2-7B & Self $-$ SFT (fp16 / fp32)$^\S$ & $-25.3$ / $-29.3$ & .002 / .002\\
+ & Distilled $-$ SFT (fp16) & $-18.2$ [$-34.7$, $-3.1$] & .65\\
+ & SFT-anch.\ $-$ SFT (fp16 / fp32)$^\S$ & $-21.3$ / +4.9 & .002 / 1.00\\
+ & SFT-anch.\ $-$ Self (fp32)$^\S$ & +34.2 [+19.1, +49.8] & .002\\
+ & SFT-anch.\ fp32 $-$ fp16$^\S$ & +26.2 [+12.4, +41.3] & .002\\
+ & SFT-anch.\ $-$ SFT 6 ep.$^\S$ & $-7.1$ [$-20.0$, +4.4] & 1.00\\
+\hline
+\multicolumn{4}{@{}p{0.95\columnwidth}@{}}{\scriptsize $^\S$Exploratory (Section~III-F); in fp16 / fp32 rows, the fp32 value.}\\
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{fig_competence.pdf}
+\caption{Distillation minus SFT on chains 3+5 (95\% CI); brackets: the reference model's success.
+Blue Qwen3, pink Granite, green OLMo-2; KD in fp32 where run.}
+\label{fig:competence}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{fig_precision.pdf}
+\caption{Chains 3+5 success with the KD term in fp16 and fp32 (seed means); tick: SFT.}
+\label{fig:precision}
+\end{figure}
+
+\subsection{Precision of the Distillation Term}
+
+Fig.~\ref{fig:precision} compares the KD term in fp16 and fp32 on the same seeds; in fp32, OLMo-2-7B SFT-anchored was above SFT on each seed (+5.3, +5.3,
++4.0). In fp16 the distillation loss of every
+OLMo-2-7B run rose during training and ended between 0.76 and 1.17 (curves in the supplementary material); in fp32 the SFT-anchored loss
+fell from 0.17--0.20 to 0.012--0.017. For Qwen3-4B (five seeds), fp32 lowered Distilled by 9.1 points
+([$-19.2$, $-0.3$]) and Self-distilled by 10.4 ([$-24.0$, +1.3]; adjusted $p=1.00$ for both); the two changes did not differ (+1.3 [$-13.6$, +16.3]), and the OLMo-2-7B SFT-anchored change exceeded the Qwen3-4B Distilled change by 35.3 points (nominal [+21.2, +50.1]); Distilled
+in fp32 reached 84.3\%, above same-seed SFT on three of five seeds. On the
+extended set, Distilled reached 92.2\% in fp32. A one-seed replay from the same initial adapter and batches reproduced this pattern with no non-finite KD value or gradient in either setting; the fp32 term added 1--3\% to step time and 1.0--1.4\,GiB of memory.
+
+
+\subsection{Secondary Endpoints}
+
+On the extended set alone (Table~\ref{tab:ext}), Distilled exceeded SFT by 12.7 points ([+2.2, +26.7],
+Holm-adjusted $p=.016$ over five confirmation contrasts) with the fp16 term and by 10.6 ([$-1.6$,
++25.2], $p=.29$) with fp32 (paired change $-2.0$ [$-7.7$, +1.9]). Under the strict score, Distilled reached 86.4\% and SFT 64.3\%, a
+difference of 22.1 points ([+5.3, +42.7], unadjusted $p=.005$). Of 375 tasks per condition, 26
+(Distilled), 9 (SFT) and 1 (Self-distilled) passed the harness but failed the strict check because an
+accepted call used a value found neither in the request nor in an earlier result (example in the
+supplementary material). On chains 3 and 5, a
+missing or malformed call accounted for 35.1\% of failed tasks under SFT, 5.4\% under
+Self-distilled and none under Distilled in the main pair; for 91.7\% of OLMo-2-7B Self-distilled (fp16)
+failures and 49.2\% of Granite Self-distilled's, against 15.1\% for Granite SFT.
+
+\begin{table}[t]
+\caption{Main Pair on the Extended Set (Chains 3+5) and BFCL, Mean (SD)}
+\label{tab:ext}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\hline
+Condition & Ext.\ 3+5 & BFCL simple & BFCL mult. & Malformed\\
+\hline
+Base & 78.9 & 95.0 & 94.0 & 0.0 / 0.0\\
+SFT & 83.7 (10.1) & 89.8 (3.6) & 92.8 (1.9) & 2.0 / 2.0\\
+SFT, one epoch & 83.4 (7.6) & 89.0 (3.9) & 92.4 (1.3) & 3.2 / 2.8\\
+Self-distilled & 91.7 (1.3) & 95.2 (0.8) & 93.6 (0.5) & 0.0 / 0.0\\
+Distilled & 94.2 (0.9) & 95.0 (0.0) & 95.4 (0.5) & 0.0 / 0.0\\
+\hline
+\multicolumn{5}{@{}p{8.2cm}@{}}{\scriptsize Malformed: \% of BFCL simple / multiple answers that are not a parsable call.}\\
+\end{tabular}
+\end{table}
+
+\subsection{Ablations}
+
+With 2, 4 or 8 training tools, Distilled reached 89.8\%, 86.7\% and 90.2\% and SFT 65.8\%,
+61.8\% and 62.2\% (2,048-token context, descriptive). With 20, 40 or 80
+examples per tool, Self-distilled reached 77.3\%, 83.1\% and 82.7\% and SFT 71.1\%, 68.9\% and
+71.9\%; no size difference was significant after correction. 
+
+\section{Discussion}
+
+\textbf{The effect of distillation tracked the competence of the reference} (Fig.~\ref{fig:competence}).
+The cleanest evidence holds the model fixed: anchoring OLMo-2-7B and Granite-3.3-2B to their own SFT
+checkpoints instead of their base models raised success by 34.2 and 60.9 points. Across pairs, where
+competence also varies with family, size and precision, the ordering is a descriptive association
+($\rho=0.88$): self-distillation helped Qwen3-4B, whose base model is competent on long chains, made
+no difference for Qwen3-1.7B, and fell below SFT for Granite-3.3-2B and OLMo-2-7B, whose base models
+are not; the external teachers follow the same order. A competent anchor protected the student
+without beating six-epoch SFT. A term that penalizes divergence from a
+reference pulls the student toward what that reference does; on long chains this protects the
+student when the reference can perform the task and holds it back when it cannot. The Granite teacher (36.0\%, below the SFT student) was
+predicted before any run with it to fall below SFT; it fell 8.9 points below (not significant), far
+less than under the 6.7\% base reference.
+
+\textbf{For Qwen3-4B, the point estimates split the gain between anchoring (12.7 points, pooled sets, five shared seeds) and the teacher
+(4.4), but neither part was significant}; SFT had left the student below its own base model on long
+chains, and distillation cut the seed-to-seed SD from 14.9 to 3.3 points.
+
+\textbf{The precision of the distillation term changed the results} (Fig.~\ref{fig:precision}). In fp16 the OLMo-2-7B
+distillation loss rose and never converged, and anchoring to a competent SFT checkpoint appeared to
+fail (8.0\%); in fp32 the loss converged and the same condition exceeded SFT on every seed. For
+Qwen3-4B, fp32 lowered both distillation conditions by 9 to 10 points over five seeds. The fp16 term therefore did more than add noise: its effect depended on
+the condition: in fp32 the OLMo-2-7B SFT-anchored student gained 26.2 points, while both Qwen3-4B
+distillation conditions lost 9 to 10 in point estimates. A replay in one environment reproduced it without
+non-finite values, so it is neither a version difference nor an overflow; its cause remains open.
+
+\textbf{Relation to prior work.} Treating distillation partly as regularization is not new
+\cite{Yuan20,Stanton21,MasonWilliams25} and has been disputed~\cite{Sultan23}, and repeated
+self-distillation can over-regularize~\cite{Mobahi20}. The present results extend the question to
+multi-step tool use and add that the sign of the anchoring effect follows how well the reference
+performs the target task. Mixed-precision training already keeps parts of the computation in fp32~\cite{Micikevicius18}; a KD
+term that inherits fp16 logits on GPUs without the bfloat16 format, as ours did, can reverse a
+conclusion. A capacity gap~\cite{Cho19} cannot explain the self-distillation harm: the sizes are equal. 
+
+\textbf{Negative results.} The split into anchoring and teacher knowledge was not significant after
+correction, and the anchoring estimate shrank from +12.7 to +8.9 with five more seeds.
+In fp32 the Qwen3-4B Distilled gain (+17.6), the SFT-anchored gains over SFT and the predicted
+Granite loss were not significant, nor did SFT-anchored exceed six-epoch SFT. 
+
+\textbf{Limitations.} \emph{Single-step training data and templated tasks} bound every conclusion,
+and the base models may have seen the public Glaive corpus. \emph{Competence varies across families
+as well as within them}; the within-model test covers two students. \emph{Few seeds where precision
+was repeated}: the fp32 runs and the Granite pair have three to five, and SFT's cross-entropy also used fp16 logits. The harness checks tool choice and execution, BFCL also checks values, and the strict check of grounded values covers the main pair only. \emph{One pair sits at the floor}: OLMo-2-1B
+scored at most 0.4\% on long chains, so four of five pairs inform the multi-step conclusion.
+
+\textbf{Business implication:} distillation is not a safe default for small tool-using models;
+test the reference on the task first.
+
+\section{Conclusion}
+
+Across five teacher--student pairs from three families (four above the floor on chains of three and five calls), the advantage of distillation over SFT followed the competence of the
+reference model (descriptive Spearman $\rho=0.88$ over nine variants). With the student held fixed,
+anchoring OLMo-2-7B and Granite-3.3-2B to their own SFT checkpoints instead of their base models
+raised success by 34.2 and 60.9 points (exploratory, KD term in fp32, adjusted $p=.002$). The precision of the KD term also mattered:
+in fp32 the anchored OLMo-2-7B student gained 26.2 points (adjusted $p=.002$), while for Qwen3-4B
+the fp32 estimate was 9.1 points lower than fp16 (not significant). Scoring the reference on the task and computing the KD term in fp32 are therefore cheap checks before distilling. Future work should vary reference
+competence within more families and train on multi-step data.
+
+\section*{Acknowledgment}
+
+The first author designed the study and experiments and checked every reported number and
+reference against its source. In line with IEEE
+policy, the authors disclose that Claude (Anthropic) was used for assistance with the experiment code. The authors take full responsibility for the content.
+
+\section*{Code Availability}
+
+Code, task generators and supplementary material: \url{https://github.com/Nahla-Nabil/agentic-distillation-benchmark}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

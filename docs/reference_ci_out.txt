@@ -1,0 +1,7 @@
+Qwen3-4B base         73.3 [ 56.0,  89.3]  n=75 tasks, 15 templates
+Qwen3-14B teacher     93.3 [ 84.0, 100.0]  n=75 tasks, 15 templates
+Qwen3-1.7B base       41.3 [ 26.7,  56.0]  n=75 tasks, 15 templates
+Granite-2B base        6.7 [  0.0,  16.0]  n=75 tasks, 15 templates
+Granite-8B teacher    36.0 [ 21.3,  50.7]  n=75 tasks, 15 templates
+OLMo-7B base           0.0 [  0.0,   0.0]  n=75 tasks, 15 templates
+OLMo-13B teacher       0.0 [  0.0,   0.0]  n=75 tasks, 15 templates

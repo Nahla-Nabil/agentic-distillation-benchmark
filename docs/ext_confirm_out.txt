@@ -1,0 +1,8 @@
+weak:self_distill_small            78.2   2.8      3
+weak:sft_only                      77.8   4.1      3
+Extended set only, chains 3+5; Holm over m = 5
+Ext: Distilled - SFT            +12.7 [  +2.2, +26.7] p=0.0032 p_holm=0.0160 seeds=5 *
+Ext: Self - SFT (10 seeds)       +8.0 [  +1.1, +17.0] p=0.0194 p_holm=0.0776 seeds=10 
+Ext: Distilled - Self            +1.7 [  -1.7,  +4.8] p=0.3108 p_holm=0.4324 seeds=5 
+Ext: Distilled fp32 - SFT       +10.6 [  -1.6, +25.2] p=0.0973 p_holm=0.2919 seeds=5 
+Ext: Self fp32 - SFT             +8.1 [  -3.8, +22.0] p=0.2162 p_holm=0.4324 seeds=5 

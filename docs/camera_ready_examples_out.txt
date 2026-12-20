@@ -1,0 +1,127 @@
+Chains 3+5, seeds 0-4, tasks per condition: {'sft_only': 375, 'self_distill': 375, 'distilled': 375}
+
+sft_only:
+  accepted, value not grounded   task                                     9
+  rejected call                  invalid JSON                             1
+  rejected call                  no call (final answer instead)           236
+  rejected call                  wrong tool                               284
+  task failed                    task                                     125
+
+self_distill:
+  accepted, value not grounded   task                                     1
+  rejected call                  invalid JSON                             1
+  rejected call                  no call (final answer instead)           68
+  rejected call                  other rejected call: ERROR: Invalid arguments for tool 'convert_temperature': Typ 1
+  rejected call                  wrong tool                               225
+  task failed                    task                                     63
+
+distilled:
+  accepted, value not grounded   task                                     26
+  rejected call                  invalid JSON                             4
+  rejected call                  no call (final answer instead)           80
+  rejected call                  other rejected call: ERROR: Invalid arguments for tool 'calculator': TypeError: c 2
+  rejected call                  wrong tool                               293
+  task failed                    task                                     25
+
+=== R1.5 examples of invalid / rejected calls (model output -> harness reply) ===
+
+[no call (final answer instead)] sft_only seed 0 c3-weather_weather_compare-0
+  user: Check the weather in Paris and in Tokyo, then tell me which one is warmer.
+  model: Tokyo is warmer than Paris.<|im_end|>
+  harness: ERROR: Model produced a final answer instead of the expected tool call.
+
+[wrong tool] sft_only seed 0 c3-weather_calc_compare-0
+  user: Check the weather in Berlin, separately compute 15 * 4, then compare the temperature reading to that calculated value.
+  model: <tool_call>{"name": "convert_temperature", "arguments": {"value": 52, "from_unit": "fahrenheit", "to_unit": "celsius"}}</tool_call><|im_end|>
+  harness: ERROR: Expected tool 'calculator' at step 1, got 'convert_temperature'.
+
+[invalid JSON] distilled seed 0 c5-time_weather_convert_calc_compare-1
+  user: Tell me the time in EST. Check the weather in San Francisco and convert it to Celsius. Compute 100 / 5. Then compare the converted temperature to that calculation result.
+  model: <tool_call>{"name": "compare_numbers", arguments={"a": 16.67, "b": 20.0}}</tool_call><|im_end|>
+  harness: ERROR: Tool call is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 29 (char 28)
+
+[other rejected call: ERROR: Invalid arguments for tool 'calculator': TypeError: c] distilled seed 1 c3-calc_calc_compare-1
+  user: Compute 100 / 5, separately compute 50 - 12, then tell me which result is larger.
+  model: <tool_call>{"name": "calculator", "arguments": {"expression": "50 - 12", "result": 38.0}}</tool_call><|im_end|>
+  harness: ERROR: Invalid arguments for tool 'calculator': TypeError: calculator() got an unexpected keyword argument 'result'
+
+[other rejected call: ERROR: Invalid arguments for tool 'convert_temperature': Typ] self_distill seed 3 c3-convert_convert_compare-3
+  user: Convert 98.6 degrees F to Celsius, convert 100 degrees C to Celsius as well, then tell me which is warmer.
+  model: <tool_call>{"name": "convert_temperature", "arguments": {"value": 100, "from_unit": "Celsius", "to_unit": "Celsius", "converted_value": 100}}</tool_call><|im_end|>
+  harness: ERROR: Invalid arguments for tool 'convert_temperature': TypeError: convert_temperature() got an unexpected keyword argument 'converted_value'
+
+=== R3.10: harness success but strict failure: 36 tasks ===
+
+sft_only seed 0 c5-weather_weather_compare_convert_compare-1
+  user: Check the weather in Cairo and London, compare them. Convert Cairo's reading to Celsius. Then compare that Celsius value to 26°C.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Cairo"}}</tool_call>
+<tool_call>{"name": "get_weather", "arguments": {"city": "London"}}</tool_call>
+<tool_call>{"name": "convert_temperature", "arguments": {"val
+  tool: {"city": "Cairo", "temperature_f": 95, "condition": "sunny"}
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 95, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'get_weather' at step 1, got 'convert_temperature'.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Cairo"}}</tool_call><|im_end|>
+  tool: {"city": "Cairo", "temperature_f": 95, "condition": "sunny"}
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 95, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'compare_numbers' at step 2, got 'convert_temperature'.
+  assistant: <tool_call>{"name": "compare_numbers", "arguments": {"a": 30, "b": 26}}</tool_call><|im_end|>
+  tool: {"a": 30, "b": 26, "larger": "a", "difference": 4}
+  assistant: The weather in Cairo is sunny with a temperature of 95°F, which is equivalent to 35°C. The weather in London is not provided. The temperature in Cairo (35°C) is higher than 26°C by 9°C.<|im_end|>
+  tool: ERROR: Model produced a final answer instead of the expected tool call.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "London"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'convert_temperature' at step 3, got 'get_weather'.
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 95, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: {"value": 95, "from_unit": "Fahrenheit", "to_unit": "Celsius", "converted_value": 35.0}
+  assistant: <tool_call>{"name": "compare_numbers", "arguments": {"a": 35, "b": 26}}</tool_call><|im_end|>
+  tool: {"a": 35, "b": 26, "larger": "a", "difference": 9}
+  -> ungrounded argument value: 30 in {"name": "compare_numbers", "arguments": {"a": 30, "b": 26}}
+
+sft_only seed 0 c5-weather_weather_compare_convert_compare-3
+  user: Check the weather in Sydney and Toronto, compare them. Convert Sydney's reading to Celsius. Then compare that Celsius value to 21°C.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Sydney"}}</tool_call>
+<tool_call>{"name": "get_weather", "arguments": {"city": "Toronto"}}</tool_call>
+<tool_call>{"name": "convert_temperature", "arguments": {"v
+  tool: {"city": "Sydney", "temperature_f": 68, "condition": "sunny"}
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 68, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'get_weather' at step 1, got 'convert_temperature'.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Sydney"}}</tool_call><|im_end|>
+  tool: {"city": "Sydney", "temperature_f": 68, "condition": "sunny"}
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 68, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'compare_numbers' at step 2, got 'convert_temperature'.
+  assistant: <tool_call>{"name": "compare_numbers", "arguments": {"a": 20, "b": 21}}</tool_call><|im_end|>
+  tool: {"a": 20, "b": 21, "larger": "b", "difference": 1}
+  assistant: Sydney's weather is sunny with a temperature of 68°F, which is equivalent to 20°C. Toronto's weather is not available. 20°C is less than 21°C.<|im_end|>
+  tool: ERROR: Model produced a final answer instead of the expected tool call.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Toronto"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'convert_temperature' at step 3, got 'get_weather'.
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 68, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: {"value": 68, "from_unit": "Fahrenheit", "to_unit": "Celsius", "converted_value": 20.0}
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Toronto"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'compare_numbers' at step 4, got 'get_weather'.
+  assistant: <tool_call>{"name": "compare_numbers", "arguments": {"a": 20, "b": 21}}</tool_call><|im_end|>
+  tool: {"a": 20, "b": 21, "larger": "b", "difference": 1}
+  -> ungrounded argument value: 20 in {"name": "compare_numbers", "arguments": {"a": 20, "b": 21}}
+
+sft_only seed 0 c5-weather_weather_compare_convert_compare-4
+  user: Check the weather in Dubai and San Francisco, compare them. Convert Dubai's reading to Celsius. Then compare that Celsius value to 24°C.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Dubai"}}</tool_call>
+<tool_call>{"name": "get_weather", "arguments": {"city": "San Francisco"}}</tool_call>
+<tool_call>{"name": "convert_temperature", "arguments"
+  tool: {"city": "Dubai", "temperature_f": 102, "condition": "clear"}
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 102, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'get_weather' at step 1, got 'convert_temperature'.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "Dubai"}}</tool_call><|im_end|>
+  tool: {"city": "Dubai", "temperature_f": 102, "condition": "clear"}
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 102, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'compare_numbers' at step 2, got 'convert_temperature'.
+  assistant: <tool_call>{"name": "compare_numbers", "arguments": {"a": 30, "b": 24}}</tool_call><|im_end|>
+  tool: {"a": 30, "b": 24, "larger": "a", "difference": 6}
+  assistant: Dubai's weather is clear with a temperature of 102°F, which is equivalent to 39°C. San Francisco's weather is not available. 39°C is larger than 24°C by 15°C.<|im_end|>
+  tool: ERROR: Model produced a final answer instead of the expected tool call.
+  assistant: <tool_call>{"name": "get_weather", "arguments": {"city": "San Francisco"}}</tool_call><|im_end|>
+  tool: ERROR: Expected tool 'convert_temperature' at step 3, got 'get_weather'.
+  assistant: <tool_call>{"name": "convert_temperature", "arguments": {"value": 102, "from_unit": "Fahrenheit", "to_unit": "Celsius"}}</tool_call><|im_end|>
+  tool: {"value": 102, "from_unit": "Fahrenheit", "to_unit": "Celsius", "converted_value": 38.89}
+  assistant: <tool_call>{"name": "compare_numbers", "arguments": {"a": 38.89, "b": 24}}</tool_call><|im_end|>
+  tool: {"a": 38.89, "b": 24, "larger": "a", "difference": 14.89}
+  -> ungrounded argument value: 30 in {"name": "compare_numbers", "arguments": {"a": 30, "b": 24}}

@@ -1,0 +1,403 @@
+\documentclass[conference,onecolumn]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{upquote}
+\pdfinfo{/Title (Supplementary Material: Reference-Model Competence and Numerical Precision Are Associated with Whether Knowledge Distillation Helps Small Tool-Using Language Models) /Author (Nahla Nabil Skaik, Ghadeer Nabil Skaik, Hasan Ali Razzaqi)}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\begin{document}
+
+\title{Supplementary Material\\[2pt]\large Reference-Model Competence and Numerical Precision Are Associated with Whether
+Knowledge Distillation Helps Small Tool-Using Language Models: Evidence from Five Teacher--Student Pairs}
+
+\author{\IEEEauthorblockN{Nahla Nabil Skaik, Ghadeer Nabil Skaik, Hasan Ali Razzaqi}
+\IEEEauthorblockA{Faculty of Computer Studies, Arab Open University, Kingdom of Bahrain}}
+
+\maketitle
+
+\noindent This document holds the material that does not fit in the six-page paper. Section and
+table numbers here are prefixed with S; references to the paper use its own numbering. Every number
+is produced by a script in the project repository, named in each section, from the raw results
+stored with the code. Unless stated otherwise, success is measured on chains of three and five calls
+of the primary set (15 templates, 5 tasks each, 75 tasks per seed), and intervals are nominal 95\%
+crossed-bootstrap intervals (20,000 resamples over seeds and templates), as in the paper.
+
+\section*{S1. Training and Evaluation Tools}
+
+The eight training tools come from the Glaive function-calling v2 corpus; each training example
+contains exactly one call. The six primary-set tools and the six further tools of the extended set
+are implemented in the evaluation harness and are deterministic. No tool name and no argument
+signature is shared between training and evaluation (Table~S1), and no training example contains two
+consecutive calls or passes the result of one call into another, which every chain of three and five
+requires.
+
+\begin{table}[h]
+\caption{Tools and Argument Signatures (All Arguments Are Required)}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\hline
+Set & Tool & Arguments (type)\\
+\hline
+Training (Glaive) & calculate\_distance & origin (string), destination (string)\\
+ & convert\_currency & amount (number), from\_currency (string), to\_currency (string)\\
+ & get\_stock\_price & symbol (string)\\
+ & calculate\_discount & original\_price (number), discount\_percentage (number)\\
+ & calculate\_bmi & height (number), weight (number)\\
+ & calculate\_tip & bill\_amount (number), tip\_percentage (number)\\
+ & calculate\_age & birthdate (string)\\
+ & generate\_random\_number & min (number), max (number)\\
+\hline
+Primary set & get\_weather & city (string)\\
+ & get\_current\_time & timezone (string)\\
+ & convert\_temperature & value (number), from\_unit (string), to\_unit (string)\\
+ & calculator & expression (string)\\
+ & compare\_numbers & a (number), b (number)\\
+ & search\_knowledge\_base & query (string)\\
+\hline
+Extended set (adds) & get\_population & country (string)\\
+ & get\_capital & country (string)\\
+ & get\_elevation & place (string)\\
+ & convert\_length & value (number), from\_unit (string), to\_unit (string)\\
+ & average\_numbers & a (number), b (number)\\
+ & round\_number & value (number), decimals (integer)\\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{S2. Statistical Robustness}
+
+\subsection*{S2.1 Resampling Unit and Template Sensitivity}
+
+Each template contributes five tasks, and the five tasks of one template are averaged into one value
+per seed before resampling; the template, not the task, is therefore the unit that the crossed
+bootstrap draws. Table~S2 compares the crossed interval used in the paper with intervals that resample
+only templates, only seeds, or tasks and seeds without grouping by template, and gives the range of
+each estimate when one of the 15 templates is left out. The crossed interval is the widest or equal
+for every contrast, and leaving out any single template moves an estimate by at most 4 points.
+Script: \texttt{docs/camera\_ready\_stats.py}.
+
+\begin{table}[h]
+\caption{Headline Contrasts Under Different Resampling Schemes (Points, Nominal 95\% Intervals)}
+\centering\footnotesize
+\begin{tabular}{@{}lrccccc@{}}
+\hline
+Contrast & Diff. & Crossed (paper) & Templates only & Seeds only & Tasks $\times$ seeds & Leave one template out\\
+\hline
+Qwen3-4B: Distilled fp16 $-$ SFT & +26.7 & [+10.1, +44.8] & [+21.3, +31.5] & [+11.7, +42.1] & [+10.1, +44.3] & +25.7 to +28.3\\
+Qwen3-4B: Distilled fp32 $-$ SFT & +17.6 & [$-0.8$, +38.4] & [+11.2, +24.8] & [+2.4, +36.5] & [$-0.3$, +38.1] & +15.1 to +19.1\\
+Qwen3-4B: Distilled fp32 $-$ fp16 & $-9.1$ & [$-19.2$, $-0.3$] & [$-17.1$, $-1.6$] & [$-13.1$, $-4.5$] & [$-16.8$, $-1.9$] & $-11.1$ to $-6.9$\\
+Granite-2B: Self fp32 $-$ SFT & $-53.3$ & [$-73.3$, $-31.6$] & [$-66.7$, $-39.1$] & [$-69.3$, $-38.7$] & [$-70.7$, $-36.0$] & $-57.1$ to $-51.0$\\
+Granite-2B: SFT-anch.\ $-$ Self (fp32) & +60.9 & [+40.9, +81.3] & [+48.0, +72.4] & [+46.7, +78.7] & [+44.0, +78.7] & +58.6 to +65.2\\
+OLMo-2-7B: Self fp32 $-$ SFT & $-29.3$ & [$-44.4$, $-15.1$] & [$-44.0$, $-15.6$] & [$-30.7$, $-26.7$] & [$-39.6$, $-19.6$] & $-31.4$ to $-25.7$\\
+OLMo-2-7B: SFT-anch.\ $-$ Self (fp32) & +34.2 & [+19.1, +49.8] & [+19.6, +49.3] & [+32.0, +36.0] & [+24.0, +44.9] & +31.0 to +36.7\\
+OLMo-2-7B: SFT-anch.\ fp32 $-$ fp16 & +26.2 & [+12.4, +41.3] & [+12.9, +40.9] & [+24.0, +28.0] & [+15.6, +37.3] & +22.4 to +28.1\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{S2.2 Reference Competence and the Difference from SFT}
+
+The nine variants of Fig.~2 in the paper are listed in Table~S3 (KD term in fp32 where it was run).
+Their Spearman correlation is $\rho=0.879$ (exact permutation $p=.0034$). This $p$-value treats the
+nine variants as exchangeable, which they are not: several variants share a student and its SFT
+baseline. The correlation is therefore reported as descriptive, and two further analyses show how
+much it depends on that structure.
+
+\textbf{Bootstrap over students.} Each resample draws the four students with replacement (a drawn
+student brings all of its variants), and within them templates and seeds, then recomputes every
+variant's difference from SFT and the correlation. The median $\rho$ was 0.81 with a 95\% interval of
+[0.42, 0.98], and $\rho$ was positive in 99.7\% of resamples. Resampling only templates and seeds gave
+0.81 [0.55, 0.93]; resampling only students gave 0.89 [0.74, 1.00]. With only four students, a resample
+may draw one student several times so that every variant has the same value and $\rho$ is undefined;
+such resamples (80 of 20,000 in the full scheme) were discarded.
+
+\textbf{Omissions.} Without the Qwen3 variants $\rho=0.75$ ($n=6$, exact $p=.11$), without Granite
+0.93 ($p=.022$) and without OLMo-2 0.94 ($p=.017$). Leaving out one student gave 0.78 to 0.94. Inside
+each family ($n=3$) the sign was positive (Qwen3 1.0, Granite 1.0, OLMo-2 0.87). The direction of the
+association held in every omission; its size and significance depend on the Qwen3 variants. Over the
+seven variants with the KD term in fp32 only (dropping the two fp16 variants), $\rho=0.89$ (exact $p=.012$).
+
+\begin{table}[h]
+\caption{The Nine Variants of the Competence Analysis (Chains 3+5, Primary Set)}
+\centering\footnotesize
+\begin{tabular}{@{}llcrr@{}}
+\hline
+Variant & Family & Seeds & Reference success (\%) & Variant $-$ SFT (points)\\
+\hline
+Qwen3-4B Distilled (fp32) & Qwen3 & 5 & 93.3 & +17.6\\
+Qwen3-4B Self-distilled (fp32) & Qwen3 & 5 & 73.3 & +6.1\\
+Qwen3-1.7B Self-distilled (fp16) & Qwen3 & 3 & 41.3 & +0.4\\
+Granite-3.3-2B SFT-anchored (fp32) & Granite & 3 & 67.6 & +7.6\\
+Granite-3.3-2B Distilled (fp32) & Granite & 3 & 36.0 & $-8.9$\\
+Granite-3.3-2B Self-distilled (fp32) & Granite & 3 & 6.7 & $-53.3$\\
+OLMo-2-7B SFT-anchored (fp32) & OLMo-2 & 3 & 29.3 & +4.9\\
+OLMo-2-7B Distilled (fp16) & OLMo-2 & 3 & 0.0 & $-18.2$\\
+OLMo-2-7B Self-distilled (fp32) & OLMo-2 & 3 & 0.0 & $-29.3$\\
+\hline
+\multicolumn{5}{@{}p{0.8\textwidth}@{}}{\scriptsize The reference success of an SFT-anchored variant is the
+mean of the student's own SFT checkpoints; the OLMo-2-7B Distilled variant has no fp32 run.}\\
+\end{tabular}
+\end{table}
+
+\section*{S3. Precision of the Distillation Term}
+
+\subsection*{S3.1 Data Types in Both Settings}
+
+Table~S4 lists the data type of each quantity, read from the code and confirmed on the GPU by the
+replay of Section~S3.4. The two settings differ only in the cast of the two logit tensors before the
+KD term. Neither setting uses autocast or gradient scaling. Dependencies were not pinned during the
+study; the original runs used Unsloth 2026.9.14, Transformers 5.5.0 and PyTorch 2.10 (logs of the
+fourth-pair runs), and the replay used Unsloth 2026.9.14 and Transformers 5.5.0 (pinned), PyTorch 2.11
+and CUDA 13.0, on two NVIDIA T4 GPUs without bfloat16 support.
+
+\begin{table}[h]
+\caption{Data Types of the Training Computation}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\hline
+Quantity & fp16 setting & fp32 setting\\
+\hline
+4-bit base layers (compute) & fp16 & fp16\\
+Student and reference logits & fp16 & fp16, cast to fp32 for the KD term\\
+Log-softmax, softmax, per-token KL, KD average & fp16 & fp32\\
+Cross-entropy term & fp16 logits & fp16 logits\\
+Total loss scalar & fp16 & fp32\\
+Adapter weights, gradients, AdamW moments & fp32 & fp32\\
+Autocast / gradient scaling & off / none & off / none\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{S3.2 Seed-Matched Precision Contrasts for Qwen3-4B}
+
+For Qwen3-4B, both distillation conditions were run in both settings on seeds 0--4. Table~S5 gives
+each change from fp16 to fp32 on the same seeds, separately from any comparison with SFT, and the
+interaction between the two changes. On the primary set, Distilled fell by 9.1 points and
+Self-distilled by 10.4; the two changes did not differ (+1.3 [$-13.6$, +16.3]). On the extended set the
+changes were smaller ($-2.0$ and $-2.8$). In the fourth pair, the OLMo-2-7B SFT-anchored change
+(+26.2) exceeded the Qwen3-4B Distilled change ($-9.1$) by 35.3 points ([+21.2, +50.1]; independent
+seeds, shared templates). Script: \texttt{docs/camera\_ready\_stats.py}.
+
+\begin{table}[h]
+\caption{Qwen3-4B, Seeds 0--4: Changes from fp16 to fp32 and Differences from SFT (Points, Nominal 95\% CI)}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\hline
+Contrast & Primary (121 tasks) & Extended (158) & Pooled (279)\\
+\hline
+Distilled fp32 $-$ fp16 & $-9.1$ [$-19.2$, $-0.3$] & $-2.0$ [$-7.7$, +1.9] & $-4.3$ [$-9.6$, $-0.3$]\\
+Self-distilled fp32 $-$ fp16 & $-10.4$ [$-24.0$, +1.3] & $-2.8$ [$-8.0$, +2.7] & $-5.2$ [$-11.0$, +0.1]\\
+Interaction (Distilled change $-$ Self change) & +1.3 [$-13.6$, +16.3] & +0.8 [$-5.3$, +6.7] & +1.0 [$-5.6$, +7.4]\\
+\hline
+Distilled $-$ SFT, fp16 & +26.7 [+10.1, +44.8] & +12.7 [+2.2, +26.7] & +17.1 [+5.5, +31.7]\\
+Distilled $-$ SFT, fp32 & +17.6 [$-0.8$, +38.4] & +10.6 [$-1.6$, +25.2] & +12.9 [$-0.4$, +28.5]\\
+Self-distilled $-$ SFT, fp16 & +16.5 [$-0.3$, +38.4] & +10.9 [+0.2, +25.3] & +12.7 [+0.9, +28.1]\\
+Self-distilled $-$ SFT, fp32 & +6.1 [$-12.5$, +28.0] & +8.1 [$-3.8$, +22.0] & +7.5 [$-5.4$, +22.8]\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{S3.3 Distillation Loss Curves of the OLMo-2-7B Runs}
+
+Fig.~S1 shows the KD loss of every OLMo-2-7B distillation run, per seed, as logged during training
+(every tenth optimizer step, last micro-batch of that step). With the term in fp16, the loss rose in
+every run and seed: SFT-anchored from 0.27--0.29 at step 10 to 1.15--1.17 at step 240, base-anchored
+from 0.18--0.24 to 0.76--0.93, Distilled from the 13B teacher from 0.51--0.65 to 0.78--1.00. With the
+term in fp32 it fell: SFT-anchored from 0.17--0.20 to 0.012--0.017, base-anchored from 0.12--0.16 to
+0.05--0.10. Across all 139 loss logs of the study (3,172 logged steps) no KD value was non-finite; the
+only non-finite values (48: the cross-entropy and total loss of its 24 logged steps) belong to the first
+run of the label-smoothing SFT control, whose cross-entropy overflowed in fp16 (Section~S6); that control
+enters no contrast. Script:
+\texttt{docs/camera\_ready\_curves.py}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_olmo_kd_curves.pdf}
+\caption{KD loss of the OLMo-2-7B runs per seed, as logged during training. Solid: KD term in
+fp16; dashed: fp32. Red: anchored to the student's own SFT checkpoint; blue: anchored to the frozen
+base model; grey: distilled from OLMo-2-13B.}
+\end{figure}
+
+\subsection*{S3.4 Replay Diagnostic}
+
+To separate the precision of the KD term from every other difference between the original runs (dates,
+library versions), the first 80 optimizer steps (one of three epochs; learning-rate schedule over the
+full 240) of three seed-0 runs were replayed twice in one fixed environment: once with the KD term in
+fp16 and once in fp32, from the same initial adapter, with the same batches and the same loss code as
+training. The OLMo-2-7B SFT anchor was retrained for this purpose (3 epochs, seed 0), because the
+original anchors were not kept. Every fifth step, the KD term of the first micro-batch was also
+computed in both precisions on identical logits. Script: \texttt{scripts/precision\_diag.py}; summary:
+\texttt{docs/d1\_summary.py}; raw output: \texttt{results/diagnostics/}.
+
+Table~S6 reports the measurements. No KD value and no gradient entry was non-finite in any micro-batch
+of either setting. The replay reproduced the behaviour of the logged runs: in fp16 the OLMo-2-7B KD loss
+rose, in fp32 it fell, while the two Qwen3-4B settings stayed close. On identical logits, the fp16 and
+fp32 KD values differed by about 0.001 at every step, and the KD gradients with respect to the adapter
+weights pointed in nearly the same direction (cosine 0.98 or higher, mean 0.996) whenever the true KD value
+exceeded 0.3; when it fell below 0.05, as in the late steps of the fp32 OLMo-2-7B SFT-anchored run, the
+cosine dropped to 0.85 on average (minimum 0.77; 10 measurements). A large share of the reference probabilities is zero in fp16 but
+positive in fp32 (Table~S6), but this share is largest for Qwen3-4B, whose results were least affected,
+so it does not explain the difference between families. The replay therefore establishes that the
+effect belongs to the precision of the KD term and not to the software environment or to overflow; it
+does not identify the mechanism.
+
+\begin{table}[h]
+\caption{Replay Diagnostic, Seed 0, 80 Optimizer Steps}
+\centering\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\hline
+ & \multicolumn{2}{c}{Qwen3-4B, Distilled (14B)} & \multicolumn{2}{c}{OLMo-2-7B, base-anchored} & \multicolumn{2}{c}{OLMo-2-7B, SFT-anchored}\\
+ & fp16 & fp32 & fp16 & fp32 & fp16 & fp32\\
+\hline
+KD loss at step 10 $\rightarrow$ 80 & 1.43 $\rightarrow$ 0.95 & 1.41 $\rightarrow$ 0.89 & 0.27 $\rightarrow$ 0.74 & 0.20 $\rightarrow$ 0.08 & 0.31 $\rightarrow$ 1.24 & 0.21 $\rightarrow$ 0.023\\
+Non-finite KD values / gradient entries & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0 & 0 / 0\\
+Step time (s) & 6.20 & 6.37 & 6.19 & 6.27 & 6.25 & 6.38\\
+Peak memory, student GPU (GiB) & 7.9 & 9.3 & 8.9 & 9.9 & 8.9 & 9.9\\
+Peak memory, reference GPU (GiB) & 10.9 & 10.9 & 4.8 & 4.8 & 5.0 & 5.0\\
+\hline
+\multicolumn{7}{@{}l@{}}{\emph{On identical logits (every fifth step):}}\\
+Reference probabilities 0 in fp16, $>0$ in fp32$^a$ & \multicolumn{2}{c}{90.1\%} & \multicolumn{2}{c}{21.4\%} & \multicolumn{2}{c}{6.3\%}\\
+Probability mass on them, per completion position & \multicolumn{2}{c}{$1.9\times10^{-4}$} & \multicolumn{2}{c}{$2.3\times10^{-4}$} & \multicolumn{2}{c}{$9.0\times10^{-5}$}\\
+KD value, fp16 $-$ fp32 (mean) & $-0.0017$ & $-0.0012$ & $-0.0011$ & $-0.0011$ & $-0.0011$ & $-0.0012$\\
+\hline
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize $^a$Share of all vocabulary entries at completion positions. Step time: optimizer step of four micro-batches including
+the reference forward pass, excluding the steps used for the identical-logit measurements. Peak memory: largest
+\texttt{max\_memory\_allocated} over those steps. One fp32 logit tensor at the median length takes
+$2\times215\times151{,}936\times4$ bytes = 249 MiB (Qwen3) and $2\times218\times100{,}352\times4$ bytes = 167 MiB (OLMo-2).}\\
+\end{tabular}
+\end{table}
+
+\section*{S4. Training Cost}
+
+All conditions use 640 examples, three epochs and an effective batch of 8, so one run is 240 optimizer
+updates. A distillation run adds one forward pass of the frozen reference per training sequence (1,920
+per run). Table~S7 counts both and gives the times measured in the replay for OLMo-2-7B. The six-epoch
+SFT control matches the SFT-anchored condition in student updates but not in reference forward passes.
+
+\begin{table}[h]
+\caption{Training Cost per Seed}
+\centering\footnotesize
+\begin{tabular}{@{}lccl@{}}
+\hline
+Condition & Student updates & Reference forward passes & OLMo-2-7B time (measured / derived)\\
+\hline
+SFT (3 epochs) & 240 & 0 & 16.8 min (measured, incl.\ model loading)\\
+SFT, six epochs & 480 & 0 & about 30--34 min (derived: two SFT runs less one loading)\\
+Distilled, Self-distilled & 240 & 1,920 & about 25 min of training steps (240 $\times$ 6.2--6.4 s)\\
+SFT-anchored & 480 & 1,920 & about 42 min (SFT run + anchored run)\\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{S5. Failure Types and the Strict Argument Check}
+
+Table~S8 counts the rejected calls in the main-pair transcripts (seeds 0--4, chains 3 and 5, 375 tasks
+per condition, KD term in fp16). A task may contain several rejected calls, because each failed attempt
+is returned to the model and retried. Most rejections are calls to the wrong tool for the current step
+or a final answer given before the chain is complete; calls that are not valid JSON are rare. The
+lower rows count tasks the harness scored as successful but that fail the strict check of the paper,
+because an accepted call used an argument value found neither in the request nor in an earlier tool
+result. Script: \texttt{docs/camera\_ready\_examples.py}.
+
+\begin{table}[h]
+\caption{Rejected Calls and Strict-Check Failures, Main Pair (Counts)}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\hline
+ & SFT & Self-distilled & Distilled\\
+\hline
+Wrong tool for the step & 284 & 225 & 293\\
+Final answer instead of a call & 236 & 68 & 80\\
+Unexpected argument name & 0 & 1 & 2\\
+Not valid JSON & 1 & 1 & 4\\
+\hline
+Failed tasks (of 375) & 125 & 63 & 25\\
+Harness success, strict failure (of 375) & 9 & 1 & 26\\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Examples of rejected calls} (model output, then the harness reply):
+
+\begin{scriptsize}
+\begin{verbatim}
+Wrong tool (SFT, seed 0). Request: "Check the weather in Berlin, separately compute 15 * 4, then compare the
+temperature reading to that calculated value."
+  model:   {"name": "convert_temperature", "arguments": {"value": 52, "from_unit": "fahrenheit", "to_unit": "celsius"}}
+  harness: ERROR: Expected tool 'calculator' at step 1, got 'convert_temperature'.
+
+Final answer instead of a call (SFT, seed 0). Request: "Check the weather in Paris and in Tokyo, then tell me which
+one is warmer."
+  model:   Tokyo is warmer than Paris.
+  harness: ERROR: Model produced a final answer instead of the expected tool call.
+
+Unexpected argument (Distilled, seed 1). Request: "Compute 100 / 5, separately compute 50 - 12, then tell me which
+result is larger."
+  model:   {"name": "calculator", "arguments": {"expression": "50 - 12", "result": 38.0}}
+  harness: ERROR: Invalid arguments for tool 'calculator': calculator() got an unexpected keyword argument 'result'
+
+Not valid JSON (Distilled, seed 0).
+  model:   {"name": "compare_numbers", arguments={"a": 16.67, "b": 20.0}}
+  harness: ERROR: Tool call is not valid JSON: Expecting property name enclosed in double quotes
+\end{verbatim}
+\end{scriptsize}
+
+\textbf{A task scored differently by the harness and the strict check} (SFT, seed 0, template
+weather--weather--compare--convert--compare). The three checks measure different things. The harness
+accepts a step when the expected tool is called with arguments it can execute, without checking where
+an argument value came from. The simplified BFCL checker compares the function name and each argument
+value with BFCL's own list of acceptable answers. The strict check accepts a task only if every
+accepted argument value appears in the request or in an earlier tool result. The BFCL evaluation stored
+only the score and the called function's name for each item, not the arguments, so the BFCL checker cannot be applied to the
+same predictions; the example therefore contrasts the harness with the strict check. In the third step below the model compares 30 with 26, although it has only
+fetched Cairo's temperature (95\,$^\circ$F, which it converts to 35\,$^\circ$C only later) and 30 appears
+in neither the request nor any tool result. The harness accepts the step, and the task ends as a
+success; the strict check rejects it.
+
+\begin{scriptsize}
+\begin{verbatim}
+Request: "Check the weather in Cairo and London, compare them. Convert Cairo's reading to Celsius. Then compare that
+Celsius value to 26 degrees C."
+  model:   get_weather(city="Cairo")                   -> {"city": "Cairo", "temperature_f": 95, ...}
+  model:   convert_temperature(value=95, ...)           -> ERROR: Expected tool 'get_weather' at step 1
+  model:   get_weather(city="Cairo")                   -> {"city": "Cairo", "temperature_f": 95, ...}
+  model:   convert_temperature(value=95, ...)           -> ERROR: Expected tool 'compare_numbers' at step 2
+  model:   compare_numbers(a=30, b=26)                  -> {"a": 30, "b": 26, "larger": "a", ...}   <- accepted
+  ... (final answer rejected; get_weather for London rejected at step 3)
+  model:   convert_temperature(value=95, from_unit="Fahrenheit", to_unit="Celsius") -> 35.0
+  model:   compare_numbers(a=35, b=26)                  -> {"a": 35, "b": 26, "larger": "a", ...}
+Harness: success.   Strict check: failure (the value 30 is not grounded).
+\end{verbatim}
+\end{scriptsize}
+
+\section*{S6. Results Condensed in the Paper}
+
+The following results were stated in full in the submitted version and are kept here because the
+camera-ready version shortens them.
+
+\textbf{Reasoning mode of the second pair.} In an earlier second-pair run with Qwen3's reasoning mode
+left on, reasoning text used up the 256-token budget: the base Qwen3-1.7B reached 6.7\% instead of
+41.3\%, and Self-distilled 8.0\% against 75.6\% for SFT. These runs are excluded from every analysis.
+
+\textbf{Seed-to-seed range of the main pair.} Over ten seeds, SFT ranged from 37.3\% to 88.0\% on chains 3
+and 5; over five seeds, Distilled ranged from 89.3\% to 97.3\%.
+
+\textbf{Qwen3-4B Distilled in fp32 against the lower-rate SFT recipe.} On the three seeds of the
+lower-rate recipe ($5\times10^{-5}$), Distilled with the fp32 term exceeded it by 17.8 points
+([+5.3, +32.0], Holm-adjusted $p=.14$, one of the 47 contrasts of the paper).
+
+\textbf{Ablation seeds.} The 2- and 4-tool runs used seeds 0--2; the 8-tool values reuse the main runs
+of seeds 0--2 at the same 2,048-token context, so all three tool counts rest on the same three seeds.
+
+\textbf{Label smoothing.} An SFT control with label smoothing ($\epsilon=0.1$) was run twice at a
+2,048-token context. In the first run (seed 0) the cross-entropy was computed in fp16 and its logged
+value was infinite at every step; it reached 49.3\% against 32.0\% for SFT on the same seed. After the
+cross-entropy was moved to fp32, a second run (seed 1) reached 0.0\% against 82.7\% for SFT on the same
+seed, every failed task ending in a malformed call. The two runs disagree, so label smoothing is reported
+as inconclusive and enters no contrast.
+
+\end{document}

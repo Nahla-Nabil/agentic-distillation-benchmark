@@ -1,0 +1,19 @@
+loss logs: 139 files, 3172 logged steps, non-finite values: 48
+  non-finite values come only from: ['sft_ls.jsonl'] (label-smoothing SFT before its fp32 CE fix, see losses.py)
+  non-finite values in KD terms (kd_loss): 0
+seed 0 pair4_anchor_sft_olmo7           kd at steps 10/120/240: 0.294 / 1.226 / 1.172
+seed 0 pair4_anchor_sft_olmo7_fp32      kd at steps 10/120/240: 0.204 / 0.018 / 0.012
+seed 0 pair4_self_distill_olmo7         kd at steps 10/120/240: 0.239 / 0.899 / 0.764
+seed 0 pair4_self_distill_olmo7_fp32    kd at steps 10/120/240: 0.163 / 0.068 / 0.052
+seed 0 pair4_distilled_olmo7            kd at steps 10/120/240: 0.514 / 0.824 / 0.775
+seed 1 pair4_anchor_sft_olmo7           kd at steps 10/120/240: 0.293 / 0.696 / 1.164
+seed 1 pair4_anchor_sft_olmo7_fp32      kd at steps 10/120/240: 0.181 / 0.014 / 0.013
+seed 1 pair4_self_distill_olmo7         kd at steps 10/120/240: 0.175 / 0.753 / 0.828
+seed 1 pair4_self_distill_olmo7_fp32    kd at steps 10/120/240: 0.116 / 0.055 / 0.065
+seed 1 pair4_distilled_olmo7            kd at steps 10/120/240: 0.509 / 0.819 / 0.895
+seed 2 pair4_anchor_sft_olmo7           kd at steps 10/120/240: 0.268 / 1.120 / 1.152
+seed 2 pair4_anchor_sft_olmo7_fp32      kd at steps 10/120/240: 0.169 / 0.018 / 0.017
+seed 2 pair4_self_distill_olmo7         kd at steps 10/120/240: 0.201 / 0.868 / 0.925
+seed 2 pair4_self_distill_olmo7_fp32    kd at steps 10/120/240: 0.139 / 0.070 / 0.096
+seed 2 pair4_distilled_olmo7            kd at steps 10/120/240: 0.647 / 0.832 / 0.998
+wrote paper/supplementary/fig_olmo_kd_curves.pdf

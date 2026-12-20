@@ -1,0 +1,119 @@
+﻿seeds per group (primary): {'fp32:distilled': 5, 'fp32:self_distill': 5, 'granite:anchor_sft_granite_fp32': 3, 'granite:base': 1, 'granite:distilled_granite_fp32': 3, 'granite:self_distill_granite_fp32': 3, 'granite:sft_6ep': 3, 'granite:sft_only': 3, 'main:distilled': 5, 'main:self_distill': 10, 'main:sft_early': 5, 'main:sft_only': 10, 'olmo7:anchor_sft_olmo7': 3, 'olmo7:anchor_sft_olmo7_fp32': 3, 'olmo7:base': 1, 'olmo7:distilled_olmo7': 3, 'olmo7:self_distill_olmo7': 3, 'olmo7:self_distill_olmo7_fp32': 3, 'olmo7:sft_6ep': 3, 'olmo7:sft_only': 3, 'sweep:baseline@n20:self_distill': 3, 'sweep:baseline@n20:sft_only': 3, 'sweep:baseline@n40:self_distill': 3, 'sweep:baseline@n40:sft_only': 3, 'sweep:kd_heavy:self_distill': 3, 'sweep:lower_lr:sft_only': 3, 'sweep:lower_lr_1ep:sft_only': 3, 'sweep:sft_heavy:self_distill': 3, 'sweep:sft_vheavy:self_distill': 3, 'weak:base': 1, 'weak:distilled_8b': 3, 'weak:self_distill_small': 3, 'weak:sft_only': 3}
+
+chains 3+5 means, primary (%):
+                                   mean   std  count
+group                                               
+fp32:distilled                     84.3   4.4      5
+fp32:self_distill                  72.8   4.5      5
+granite:anchor_sft_granite_fp32    75.1   9.4      3
+granite:base                        6.7   NaN      1
+granite:distilled_granite_fp32     58.7   1.3      3
+granite:self_distill_granite_fp32  14.2   7.7      3
+granite:sft_6ep                    60.4  21.2      3
+granite:sft_only                   67.6   9.1      3
+main:distilled                     93.3   3.3      5
+main:self_distill                  82.7   3.7     10
+main:sft_early                     70.4   6.4      5
+main:sft_only                      71.9  14.9     10
+olmo7:anchor_sft_olmo7              8.0   0.0      3
+olmo7:anchor_sft_olmo7_fp32        34.2   2.0      3
+olmo7:base                          0.0   NaN      1
+olmo7:distilled_olmo7              11.1   6.6      3
+olmo7:self_distill_olmo7            4.0   0.0      3
+olmo7:self_distill_olmo7_fp32       0.0   0.0      3
+olmo7:sft_6ep                      41.3   2.7      3
+olmo7:sft_only                     29.3   2.3      3
+sweep:baseline@n20:self_distill    77.3   4.8      3
+sweep:baseline@n20:sft_only        71.1   9.5      3
+sweep:baseline@n40:self_distill    83.1   0.8      3
+sweep:baseline@n40:sft_only        68.9   7.7      3
+sweep:kd_heavy:self_distill        84.0   2.3      3
+sweep:lower_lr:sft_only            67.1   2.0      3
+sweep:lower_lr_1ep:sft_only        64.9   4.7      3
+sweep:sft_heavy:self_distill       87.1   0.8      3
+sweep:sft_vheavy:self_distill      84.4   5.4      3
+weak:base                          41.3   NaN      1
+weak:distilled_8b                  76.9   4.1      3
+weak:self_distill_small            78.2   2.8      3
+weak:sft_only                      77.8   4.1      3
+====================================================================================================
+R1.1 / R1.2 / R3.3 / R3.4: reference competence vs (variant - SFT), chains 3+5, primary set
+====================================================================================================
+  Qwen3-4B Distilled fp32      student=qwen4b   family=Qwen3    reference= 93.3  variant-SFT= +17.6  seeds=5
+  Qwen3-4B Self fp32           student=qwen4b   family=Qwen3    reference= 73.3  variant-SFT=  +6.1  seeds=5
+  Qwen3-1.7B Self              student=qwen17   family=Qwen3    reference= 41.3  variant-SFT=  +0.4  seeds=3
+  Granite Distilled fp32       student=granite  family=Granite  reference= 36.0  variant-SFT=  -8.9  seeds=3
+  Granite Self fp32            student=granite  family=Granite  reference=  6.7  variant-SFT= -53.3  seeds=3
+  Granite SFT-anchored fp32    student=granite  family=Granite  reference= 67.6  variant-SFT=  +7.6  seeds=3
+  OLMo-7B Self fp32            student=olmo7    family=OLMo-2   reference=  0.0  variant-SFT= -29.3  seeds=3
+  OLMo-7B Distilled fp16       student=olmo7    family=OLMo-2   reference=  0.0  variant-SFT= -18.2  seeds=3
+  OLMo-7B SFT-anchored fp32    student=olmo7    family=OLMo-2   reference= 29.3  variant-SFT=  +4.9  seeds=3
+
+All nine variants: rho = 0.879, exact permutation p = 0.0034 (descriptive)
+
+Leave one family out (exact permutation p, descriptive):
+  without Qwen3    n=6  rho = +0.754  p = 0.1056
+  without Granite  n=6  rho = +0.928  p = 0.0222
+  without OLMo-2   n=6  rho = +0.943  p = 0.0167
+Leave one student out:
+  without qwen4b   n=7  rho = +0.775  p = 0.0508
+  without qwen17   n=8  rho = +0.874  p = 0.0079
+  without granite  n=6  rho = +0.928  p = 0.0222
+  without olmo7    n=6  rho = +0.943  p = 0.0167
+Within one family (n = 3 each; exact p cannot go below 1/6 two-sided... shown for direction):
+  Qwen3    rho = +1.000
+  Granite  rho = +1.000
+  OLMo-2   rho = +0.866
+
+Bootstrap intervals for rho (95% percentile):
+  templates + seeds only (measurement)       median +0.812  [+0.552, +0.929]  P(rho>0) = 1.000  (valid draws 20000)
+  students as clusters only                  median +0.893  [+0.738, +1.000]  P(rho>0) = 1.000  (valid draws 19917)
+  students as clusters + templates + seeds   median +0.806  [+0.418, +0.975]  P(rho>0) = 0.997  (valid draws 19920)
+
+====================================================================================================
+R2.6 / R3.5 / R2.7: precision of the KD term, Qwen3-4B, seed-matched (seeds 0-4)
+====================================================================================================
+
+[primary 121]  shared seeds [0, 1, 2, 3, 4]
+  Distilled fp32 - fp16                     -9.1 [ -19.2,   -0.3]  p = 0.0463 (nominal)
+  Self fp32 - fp16                         -10.4 [ -24.0,   +1.3]  p = 0.0777 (nominal)
+  interaction (Dist change - Self change)   +1.3 [ -13.6,  +16.3]  p = 0.8369 (nominal)
+  Distilled fp16 - SFT                     +26.7 [ +10.1,  +44.8]  p = 0.0001 (nominal)
+  Distilled fp32 - SFT                     +17.6 [  -0.8,  +38.4]  p = 0.0619 (nominal)
+  Self fp16 - SFT                          +16.5 [  -0.3,  +38.4]  p = 0.0565 (nominal)
+  Self fp32 - SFT                           +6.1 [ -12.5,  +28.0]  p = 0.5787 (nominal)
+
+[extended 158]  shared seeds [0, 1, 2, 3, 4]
+  Distilled fp32 - fp16                     -2.0 [  -7.7,   +1.9]  p = 0.4535 (nominal)
+  Self fp32 - fp16                          -2.8 [  -8.0,   +2.7]  p = 0.2938 (nominal)
+  interaction (Dist change - Self change)   +0.8 [  -5.3,   +6.7]  p = 0.7914 (nominal)
+  Distilled fp16 - SFT                     +12.7 [  +2.2,  +26.7]  p = 0.0032 (nominal)
+  Distilled fp32 - SFT                     +10.6 [  -1.6,  +25.2]  p = 0.0973 (nominal)
+  Self fp16 - SFT                          +10.9 [  +0.2,  +25.3]  p = 0.0464 (nominal)
+  Self fp32 - SFT                           +8.1 [  -3.8,  +22.0]  p = 0.2162 (nominal)
+
+[pooled 279]  shared seeds [0, 1, 2, 3, 4]
+  Distilled fp32 - fp16                     -4.3 [  -9.6,   -0.3]  p = 0.0330 (nominal)
+  Self fp32 - fp16                          -5.2 [ -11.0,   +0.1]  p = 0.0550 (nominal)
+  interaction (Dist change - Self change)   +1.0 [  -5.6,   +7.4]  p = 0.7408 (nominal)
+  Distilled fp16 - SFT                     +17.1 [  +5.5,  +31.7]  p = 0.0004 (nominal)
+  Distilled fp32 - SFT                     +12.9 [  -0.4,  +28.5]  p = 0.0581 (nominal)
+  Self fp16 - SFT                          +12.7 [  +0.9,  +28.1]  p = 0.0292 (nominal)
+  Self fp32 - SFT                           +7.5 [  -5.4,  +22.8]  p = 0.3024 (nominal)
+
+Precision effect, OLMo-7B SFT-anchored vs Qwen3-4B Distilled (fp32 - fp16 each; independent seeds, shared templates):
+  OLMo change +26.2, Qwen change -9.1; difference +35.3 [+21.2, +50.1]  p = 0.0001 (nominal)
+
+====================================================================================================
+R3.7: template-level sensitivity of the headline contrasts (primary set, chains 3+5)
+====================================================================================================
+Primary set: 15 chain-3/5 templates, tasks per template min 5 max 5 (tasks from one template are averaged into one cell per seed before resampling)
+contrast                               diff    crossed (paper)     templates only         seeds only      tasks x seeds  leave-one-template-out range
+Main: Distilled fp16 - SFT            +26.7    [ +10.1, +44.8]    [ +21.3, +31.5]    [ +11.7, +42.1]    [ +10.1, +44.3]  +25.7 .. +28.3
+Main: Distilled fp32 - SFT            +17.6    [  -0.8, +38.4]    [ +11.2, +24.8]    [  +2.4, +36.5]    [  -0.3, +38.1]  +15.1 .. +19.1
+Main: Distilled fp32 - fp16            -9.1    [ -19.2,  -0.3]    [ -17.1,  -1.6]    [ -13.1,  -4.5]    [ -16.8,  -1.9]  -11.1 .. -6.9
+Granite: Self fp32 - SFT              -53.3    [ -73.3, -31.6]    [ -66.7, -39.1]    [ -69.3, -38.7]    [ -70.7, -36.0]  -57.1 .. -51.0
+Granite: SFT-anch fp32 - Self fp32    +60.9    [ +40.9, +81.3]    [ +48.0, +72.4]    [ +46.7, +78.7]    [ +44.0, +78.7]  +58.6 .. +65.2
+OLMo-7B: Self fp32 - SFT              -29.3    [ -44.4, -15.1]    [ -44.0, -15.6]    [ -30.7, -26.7]    [ -39.6, -19.6]  -31.4 .. -25.7
+OLMo-7B: SFT-anch fp32 - Self fp32    +34.2    [ +19.1, +49.8]    [ +19.6, +49.3]    [ +32.0, +36.0]    [ +24.0, +44.9]  +31.0 .. +36.7
+OLMo-7B: SFT-anch fp32 - fp16         +26.2    [ +12.4, +41.3]    [ +12.9, +40.9]    [ +24.0, +28.0]    [ +15.6, +37.3]  +22.4 .. +28.1

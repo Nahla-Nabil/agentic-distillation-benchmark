@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="58" viewBox="0 0 900 58" role="img" aria-label="Repository and reproducing">
+  <rect x="0" y="4" width="900" height="50" rx="12" fill="#52514e" fill-opacity="0.13"/>
+  <rect x="0" y="4" width="560" height="50" rx="12" fill="#52514e"/>
+  <rect x="520" y="4" width="40" height="50" fill="#52514e"/>
+  <polygon points="560,4 600,4 575,54 535,54" fill="#52514e"/>
+  <rect x="14" y="17" width="6" height="24" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="34" y="31" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#ffffff">Repository and reproducing</text>
+  <text x="34" y="46" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" fill-opacity="0.92">where things are and how to rerun them</text>
+</svg>
