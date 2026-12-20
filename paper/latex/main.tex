@@ -137,8 +137,7 @@ each pair were checked for identical vocabulary, special tokens and token ids (Q
 Granite 3.3: 49,159; OLMo-2: 100,278).
 
 \begin{table}[t]
-\caption{Teacher--Student Pairs and Nominal Size Ratios}
-\label{tab:pairs}
+\caption{Teacher--Student Pairs and Nominal Size Ratios\label{tab:pairs}}
 \centering\footnotesize
 \begin{tabular}{@{}llll@{}}
 \hline
@@ -176,8 +175,7 @@ Fifth & OLMo-2-7B-Instruct & OLMo-2-1B-Instruct & 7$\times$\\
 \draw[->, cGray, line width=0.5pt] (h.east) -- (st.west);
 \end{tikzpicture}}
 \caption{Study design: one student and one dataset per pair; only the loss and its frozen reference
-change.}
-\label{fig:design}
+change.\label{fig:design}}
 \end{figure}
 
 All conditions train the same student on the same data and differ only in the loss
@@ -296,8 +294,7 @@ from 14.9 to 2.0 points. Distilled exceeded the two lower-rate recipes by +26.7 
 +28.9 [+14.7, +44.9] (adjusted $p=.002$).
 
 \begin{table}[t]
-\caption{Main Pair (Qwen3-14B to Qwen3-4B): Success Rate (\%) on the Primary Set, Mean (SD) over Seeds}
-\label{tab:main}
+\caption{Main Pair (Qwen3-14B to Qwen3-4B): Success Rate (\%) on the Primary Set, Mean (SD) over Seeds\label{tab:main}}
 \centering\footnotesize
 \begin{tabular}{@{}lcccc@{}}
 \hline
@@ -324,8 +321,7 @@ upper bound on Distilled minus Self-distilled was 8.2 points on the pooled sets.
 With weights 0.05, 0.2, 0.5 and 0.8, Self-distilled reached 84.4\%, 87.1\%, 82.7\% and 84.0\%; no weight differed significantly (largest +4.9 [$-2.2$, +16.0]).
 
 \begin{table}[t]
-\caption{Main Pair: Decomposition of Distilled $-$ SFT on Chains 3+5 (Points, Adjusted $p$)}
-\label{tab:split}
+\caption{Main Pair: Decomposition of Distilled $-$ SFT on Chains 3+5 (Points, Adjusted $p$)\label{tab:split}}
 \centering\scriptsize\setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}lcccc@{}}
 \hline
@@ -355,8 +351,7 @@ condition scored at most 0.4\% on chains 3 and 5 (chain 1: SFT 82.6\%, Self-dist
 Distilled 10.9\%, base 0\%).
 
 \begin{table}[t]
-\caption{Success Rate (\%) on Chains 3+5 by Student and Condition, Mean over Seeds}
-\label{tab:pairsres}
+\caption{Success Rate (\%) on Chains 3+5 by Student and Condition, Mean over Seeds\label{tab:pairsres}}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -378,8 +373,7 @@ teacher is the same model as the OLMo-2-7B base. $^\ddagger$KD term in fp32 (Fig
 \end{table}
 
 \begin{table}[t]
-\caption{Contrasts on Chains 3+5 (Points, Nominal 95\% CI, Holm-Adjusted $p$)}
-\label{tab:contrasts}
+\caption{Contrasts on Chains 3+5 (Points, Nominal 95\% CI, Holm-Adjusted $p$)\label{tab:contrasts}}
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llcc@{}}
 \hline
@@ -411,15 +405,13 @@ OLMo-2-7B & Self $-$ SFT (fp16 / fp32)$^\S$ & $-25.3$ / $-29.3$ & .002 / .002\\
 \centering
 \includegraphics[width=0.9\columnwidth]{fig_competence.pdf}
 \caption{Distillation minus SFT on chains 3+5 (95\% CI); brackets: the reference model's success.
-Blue Qwen3, pink Granite, green OLMo-2; KD in fp32 where run.}
-\label{fig:competence}
+Blue Qwen3, pink Granite, green OLMo-2; KD in fp32 where run.\label{fig:competence}}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\columnwidth]{fig_precision.pdf}
-\caption{Chains 3+5 success with the KD term in fp16 and fp32 (seed means); tick: SFT.}
-\label{fig:precision}
+\caption{Chains 3+5 success with the KD term in fp16 and fp32 (seed means); tick: SFT.\label{fig:precision}}
 \end{figure}
 
 \subsection{Precision of the Distillation Term}
@@ -447,8 +439,7 @@ Self-distilled and none under Distilled in the main pair; for 91.7\% of OLMo-2-7
 failures and 49.2\% of Granite Self-distilled's, against 15.1\% for Granite SFT.
 
 \begin{table}[t]
-\caption{Main Pair on the Extended Set (Chains 3+5) and BFCL, Mean (SD)}
-\label{tab:ext}
+\caption{Main Pair on the Extended Set (Chains 3+5) and BFCL, Mean (SD)\label{tab:ext}}
 \centering\footnotesize
 \begin{tabular}{@{}lcccc@{}}
 \hline
