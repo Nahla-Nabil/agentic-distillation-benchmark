@@ -6,13 +6,14 @@ OUT = Path(__file__).parent
 # (file, title, subtitle, colour)  -- palette shared with the paper's figures
 SECTIONS = [
     ("glance", "At a glance", "the question and the answer in one table", "#2a78d6"),
+    ("takeaways", "Practical takeaways", "what to do before distilling a small tool-using model", "#0f8b8d"),
     ("design", "Study design", "conditions, model pairs, harness, statistics", "#184f95"),
     ("results", "Results", "main pair, families, precision", "#008300"),
     ("analyses", "Additional analyses", "precision replay, robustness, loss curves, failure types", "#e0569a"),
     ("stack", "Tools and technologies", "models, training, compute", "#c98500"),
     ("repo", "Repository and reproducing", "where things are and how to rerun them", "#52514e"),
     ("scope", "Scope and limits", "what the evidence does and does not cover", "#9a3b8c"),
-    ("cite", "Citation and license", "", "#1c5bb0"),
+    ("cite", "Authors, citation and license", "IEEE SCIBT 2027, Muscat, Sultanate of Oman", "#1c5bb0"),
 ]
 
 TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="900" height="58" viewBox="0 0 900 58" role="img" aria-label="{title}">

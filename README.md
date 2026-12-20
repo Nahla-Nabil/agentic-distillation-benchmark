@@ -20,8 +20,8 @@
 
 *Five teacher–student pairs · three model families · 47 Holm-corrected contrasts*
 
-[At a glance](#glance) · [Study design](#design) · [Results](#results) · [Additional analyses](#analyses) ·
-[Stack](#stack) · [Repository](#repo) · [Scope](#scope) · [Citation](#cite)
+[At a glance](#glance) · [Takeaways](#takeaways) · [Study design](#design) · [Results](#results) · [Additional analyses](#analyses) ·
+[Stack](#stack) · [Repository](#repo) · [Scope](#scope) · [Authors and citation](#cite)
 
 </div>
 
@@ -65,6 +65,16 @@ their base models raised success by **34.2** and **60.9** points (exploratory, a
 <p align="center"><sub><b>Left:</b> each variant's difference from SFT (95 % CI) against the reference
 model's own success (in brackets). <b>Right:</b> the same seeds trained with the KD term in fp16 (filled)
 and fp32 (open); tick: SFT. With fp32, OLMo-2-7B anchored to a competent reference goes from 8.0 % to 34.2 %.</sub></p>
+
+<a name="takeaways"></a>
+<img src="docs/img/headers/takeaways.svg" width="100%" alt="Practical takeaways">
+
+| | Takeaway | Evidence in the paper |
+|:---:|---|---|
+| 1️⃣ | **Score the reference model on the target task before distilling.** A teacher or anchor that cannot do the task holds the student back. | References at 0–7 % on long chains left students 18 to 53 points below SFT; a competent reference of the same model raised success by 34 to 61 points. |
+| 2️⃣ | **On GPUs without bfloat16 (e.g. NVIDIA T4), compute the distillation term in fp32.** It is cheap. | The anchored OLMo-2-7B student reached 8.0 % with the term in fp16 and 34.2 % in fp32; the fp32 term cost 1–3 % step time and 1.0–1.4 GiB. |
+| 3️⃣ | **Do not assume distillation beats SFT; compare against a well-tuned SFT.** | Six-epoch SFT was as good as the anchored students (differences −7.1 and +14.7, not significant). |
+| 4️⃣ | **With a competent teacher, distillation also stabilises training across seeds.** | Qwen3-4B: seed-to-seed SD of 3.3 points for Distilled against 14.9 for SFT. |
 
 <a name="design"></a>
 <img src="docs/img/headers/design.svg" width="100%" alt="Study design">
@@ -261,7 +271,17 @@ resumable, so a stopped run continues instead of restarting.
 - A label-smoothing control ran on two seeds with conflicting results and is reported as inconclusive.
 
 <a name="cite"></a>
-<img src="docs/img/headers/cite.svg" width="100%" alt="Citation and license">
+<img src="docs/img/headers/cite.svg" width="100%" alt="Authors, citation and license">
+
+| Author | Role | Affiliation |
+|---|---|---|
+| **Nahla Nabil Skaik** | ✦ **First author and presenting author** | Faculty of Computer Studies, Arab Open University, Kingdom of Bahrain |
+| Ghadeer Nabil Skaik | Co-author | Faculty of Computer Studies, Arab Open University, Kingdom of Bahrain |
+| Hasan Ali Razzaqi | Co-author | Faculty of Computer Studies, Arab Open University, Kingdom of Bahrain |
+
+**Conference:** 2027 International Conference on Smart Computing and Intelligent Business Technologies
+(IEEE SCIBT 2027), Track 1: Artificial Intelligence & Computational Intelligence. Hosted by the Arab Open
+University, Oman, in Muscat, 17–18 March 2027.
 
 N. N. Skaik, G. N. Skaik and H. A. Razzaqi, "Reference-Model Competence and Numerical Precision Are
 Associated with Whether Knowledge Distillation Helps Small Tool-Using Language Models: Evidence from
