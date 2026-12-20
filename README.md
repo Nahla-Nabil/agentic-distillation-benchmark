@@ -1,12 +1,10 @@
 <div align="center">
 
+<img src="docs/img/headers/cover.svg" width="100%" alt="Reference-Model Competence and Numerical Precision Are Associated with Whether Knowledge Distillation Helps Small Tool-Using Language Models: Evidence from Five Teacher–Student Pairs. IEEE SCIBT 2027, Muscat, Oman. Arab Open University, Kingdom of Bahrain.">
+
 # Agentic Distillation Benchmark
 
 **When does knowledge distillation help small language models call tools in multi-step chains?**
-
-*Accepted at IEEE SCIBT 2027: "Reference-Model Competence and Numerical Precision Are
-Associated with Whether Knowledge Distillation Helps Small Tool-Using Language Models: Evidence from
-Five Teacher–Student Pairs"*
 
 [![Paper](https://img.shields.io/badge/📄_Paper-PDF-2a78d6)](paper/latex/main.pdf)
 [![Supplementary](https://img.shields.io/badge/📎_Supplementary-PDF-e0569a)](paper/supplementary/supplementary.pdf)
@@ -167,7 +165,7 @@ sequenceDiagram
 #### Across families
 
 <p align="center"><img src="docs/img/fig_chains.png" width="95%" alt="Success by chain length per student"></p>
-<p align="center"><sub>Success by chain length (mean over seeds): SFT (navy), Self-distilled (pink), Distilled (green).</sub></p>
+<p align="center"><sub>Success by chain length (mean over seeds): SFT (navy), Self-distilled (pink), Distilled (green). KD term in fp16 for Qwen3 and OLMo-2, in fp32 for Granite (its only setting).</sub></p>
 
 - **Qwen3-1.7B:** the three objectives differed by at most 1.3 points.
 - **Granite-2B (fp32):** self-distillation from a 6.7 % base fell 53.3 points below SFT; anchoring to the
